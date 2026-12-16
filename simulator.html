@@ -1,0 +1,500 @@
+<!--
+SPDX-License-Identifier: AGPL-3.0-only
+Copyright (c) 2026 Jean-Francois Brisson (Spark AI NLP)
+-->
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🔮 Membrane Simulator — Ask a Question, Run the Membrane</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1200px 650px at 50% -10%,#123a6b,#07111f 62%);color:#eaf2ff}
+header{padding:14px 16px;background:linear-gradient(135deg,#0b2140,#2a1450);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:1.3rem;margin:0}h2{font-size:1.05rem;margin:.4em 0}.sub{color:#bcd3f5;font-size:.9rem}
+main{max-width:1020px;margin:auto;padding:14px}.card{background:rgba(13,29,51,.94);border:1px solid #2b5a8f;border-radius:14px;padding:14px;margin:12px 0}
+canvas{width:100%;height:auto;background:#050b16;border-radius:12px;border:1px solid #2b5a8f;touch-action:manipulation}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}
+label{font-size:.9rem;color:#cfe2ff}input[type=range]{width:100%;min-height:32px}
+input[type=text],select{width:100%;padding:11px;border-radius:10px;border:1px solid #2b5a8f;background:#08172b;color:#eaf2ff;font-size:1rem;min-height:44px}
+button{background:#1d5fb8;color:#fff;border:0;border-radius:10px;padding:11px 14px;font-size:1rem;cursor:pointer;min-height:48px}
+button.active{background:#f2b705;color:#111}button.secondary{background:#24466e}button.gold{background:#b8860b}button.danger{background:#8b1e3f}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}.presets button{font-size:.95rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}.stat{background:#08172b;border-radius:10px;padding:10px}
+.stat b{display:block;font-size:1.28rem;color:#ffd84d}.stat span{font-size:.78rem;color:#bcd3f5}
+#verdict{padding:12px;border-radius:12px;font-weight:700;background:#12325e;border:1px solid #38bdf8;margin-top:10px}
+#warn{display:none;background:#5b3a11;border:1px solid #f59e0b;padding:10px;border-radius:12px;margin-top:10px;font-weight:700}
+#story{font-style:italic;color:#ffe9a8;min-height:2.5em}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid #24466e;padding:6px;text-align:left}
+a{color:#7cc4ff}.small{font-size:.85rem;color:#bcd3f5}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.meter{height:16px;background:#111827;border-radius:99px;overflow:hidden;border:1px solid #2b5a8f}.meter>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#22d3ee,#a78bfa,#ffd84d);transition:width .3s}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px}
+.toggle{display:flex;gap:8px;align-items:center;background:#08172b;border:1px solid #24466e;border-radius:10px;padding:9px;margin:6px 0;cursor:pointer}
+.toggle input{width:22px;height:22px}
+#laws li{margin:.35em 0}
+</style></head><body>
+<header><div><h1 data-en="🔮 Membrane Simulator — Ask a Question, Run the Membrane" data-fr="🔮 Simulateur de membrane — Posez une question, lancez la membrane">🔮 Membrane Simulator</h1>
+<div class="sub"><a href="index.html">← Membrane Games</a> · Spark AI NLP · Fredericton · <span data-en="Measured. Not claimed." data-fr="Mesuré. Pas promis.">Measured. Not claimed.</span></div></div>
+<div class="row"><button class="secondary" onclick="setLang('en')">EN</button><button class="secondary" onclick="setLang('fr')">FR</button></div></header>
+<main>
+
+<div class="card">
+<p data-en="One simulator for this kind of question: messenger or leader-noise? trauma or healing? rewards, entropy, weather in the body? Pick a preset, move the sliders, run generations, and read the outcome against the real measured laws. Every fragment carries the whole — if it knows it." data-fr="Un simulateur pour ce genre de question : messager ou bruit de leader ? trauma ou guérison ? récompenses, entropie, météo dans le corps ? Choisissez un préréglage, bougez les curseurs, lancez les générations, lisez le résultat face aux lois mesurées réelles. Chaque fragment porte le tout — s'il le sait.">One simulator for this kind of question.</p>
+<label><span data-en="❓ Your question" data-fr="❓ Votre question">❓ Your question</span>
+<input id="question" type="text" value="Can scattered seeds crystallize a wounded civilization?"></label>
+<p id="story"></p>
+<div id="verdict"></div>
+<div id="warn">⚠️ <span data-en="Entropy near zero + error high: PERFECTLY ORDERED, PERFECTLY WRONG. (Measured common-mode: H=0.000, error 1.532.)" data-fr="Entropie près de zéro + erreur élevée : PARFAITEMENT ORDONNÉ, PARFAITEMENT FAUX. (Mode commun mesuré : H=0,000, erreur 1,532.)">PERFECTLY ORDERED, PERFECTLY WRONG.</span></div>
+</div>
+
+<div class="card"><h2 data-en="🎛️ Scenario presets" data-fr="🎛️ Préréglages de scénarios">🎛️ Scenario presets</h2>
+<div class="presets" id="presets"></div>
+<p class="small" id="presetNote"></p></div>
+
+<canvas id="cv" width="960" height="580" aria-label="Holographic membrane visualization"></canvas>
+
+<div class="card"><div class="legend">
+<span><i class="dot" style="background:#ffd84d"></i> <span data-en="Crystallized / self-knowing" data-fr="Cristallisé / conscient de soi">Crystallized</span></span>
+<span><i class="dot" style="background:#38bdf8"></i> <span data-en="Healthy fragment" data-fr="Fragment sain">Healthy</span></span>
+<span><i class="dot" style="background:#e11d63"></i> <span data-en="Trauma / common-mode" data-fr="Trauma / mode commun">Trauma</span></span>
+<span><i class="dot" style="background:#a78bfa"></i> <span data-en="Calibrated" data-fr="Calibré">Calibrated</span></span>
+<span>〰️ <span data-en="Barrier" data-fr="Barrière">Barrier</span></span>
+</div>
+<p class="small"><span data-en="Entropy meter H — diversity of states. Zero is not peace if error is high." data-fr="Compteur d'entropie H — diversité des états. Zéro n'est pas la paix si l'erreur est élevée.">Entropy meter H</span></p>
+<div class="meter"><i id="entropyBar"></i></div>
+<p class="small"><span data-en="History: gold = crystallized · pink = trauma · cyan = entropy" data-fr="Historique : or = cristallisé · rose = trauma · cyan = entropie">History</span></p>
+<canvas id="chart" width="960" height="150" aria-label="History chart"></canvas></div>
+
+<div class="card stats">
+<div class="stat"><b id="gen">0</b><span data-en="Generation" data-fr="Génération">Generation</span></div>
+<div class="stat"><b id="crys">–</b><span data-en="Crystallized" data-fr="Cristallisé">Crystallized</span></div>
+<div class="stat"><b id="trauma">–</b><span data-en="Trauma" data-fr="Trauma">Trauma</span></div>
+<div class="stat"><b id="entropy">–</b><span data-en="Entropy H (nats)" data-fr="Entropie H (nats)">Entropy H</span></div>
+<div class="stat"><b id="err">–</b><span data-en="Collective error" data-fr="Erreur collective">Error</span></div>
+<div class="stat"><b id="proxy">–</b><span data-en="Proxy score (rewards)" data-fr="Score proxy (récompenses)">Proxy score</span></div>
+<div class="stat"><b id="peak">–</b><span data-en="Disturbance peak" data-fr="Pic de perturbation">Peak</span></div>
+</div>
+
+<div class="card controls">
+<div><label><span data-en="🌱 Self-knowing" data-fr="🌱 Conscience de soi">🌱 Self-knowing</span>: <b id="qv"></b><br>
+<span class="small" data-en="Toy threshold: 20% islands → 22% crystallizes (width 0.02)." data-fr="Seuil du jouet : 20 % îles → 22 % cristallise (largeur 0,02).">20% → 22%</span></label>
+<input id="q" type="range" min="0" max="40" step="1" value="14"></div>
+
+<div><label><span data-en="🌀 Common-mode ρ (shared noise / correction)" data-fr="🌀 Mode commun ρ (bruit / correction partagés)">🌀 Common-mode ρ</span>: <b id="rhov"></b><br>
+<span class="small" data-en="Independence cliff measured ρ=0.90–0.95: lock 0.891 → 0.094." data-fr="Falaise d'indépendance mesurée ρ=0,90–0,95 : verrouillage 0,891 → 0,094.">Cliff 0.90–0.95</span></label>
+<input id="rho" type="range" min="0" max="100" step="1" value="35"></div>
+
+<div><label><span data-en="🌦️ Disturbance amplitude" data-fr="🌦️ Amplitude de perturbation">🌦️ Amplitude</span>: <b id="ampv"></b><br>
+<span class="small" data-en="Leader signal, trauma shock, or weather noise strength." data-fr="Force du signal du leader, du choc, ou du bruit météo.">Signal strength</span></label>
+<input id="amp" type="range" min="0" max="150" step="5" value="50"></div>
+
+<div><label><span data-en="✨ External dose" data-fr="✨ Dose externe">✨ External dose</span>: <b id="dosev"></b><br>
+<span class="small" data-en="Measured: scattered ~8% can ignite; dose = ignition probability, not a cliff." data-fr="Mesuré : ~8 % dispersé peut allumer; la dose = probabilité d'allumage, pas une falaise.">~8% scattered ignites</span></label>
+<input id="dose" type="range" min="0" max="24" step="1" value="8"></div>
+
+<div><label data-en="External strategy" data-fr="Stratégie externe">External strategy</label>
+<select id="strategy">
+<option value="scatter" data-en="✨ Scatter seeds (nucleation)" data-fr="✨ Disperser les graines (nucléation)">✨ Scatter seeds</option>
+<option value="frontier" data-en="🧱 Frontier concentration" data-fr="🧱 Concentration sur la frontière">🧱 Frontier</option>
+<option value="random" data-en="🎲 Random" data-fr="🎲 Aléatoire">🎲 Random</option>
+</select>
+<label data-en="Reward design" data-fr="Conception des récompenses">Reward design</label>
+<select id="reward">
+<option value="shared" data-en="🤝 Shared team reward" data-fr="🤝 Récompense d'équipe partagée">🤝 Shared team</option>
+<option value="curiosity" data-en="🔭 Curiosity + diversity + nucleation" data-fr="🔭 Curiosité + diversité + nucléation">🔭 Curiosity hybrid</option>
+<option value="individual" data-en="👤 Individual reward (duplicates)" data-fr="👤 Récompense individuelle (doublons)">👤 Individual</option>
+<option value="conformity" data-en="🐑 Conformity / immediate success" data-fr="🐑 Conformité / succès immédiat">🐑 Conformity</option>
+<option value="none" data-en="— No reward shaping" data-fr="— Aucune récompense">— None</option>
+</select></div>
+
+<div><label><span data-en="🧳 Diaspora rate / generation" data-fr="🧳 Taux de diaspora / génération">🧳 Diaspora</span>: <b id="diasv"></b><br>
+<span class="small" data-en="Measured: diaspora redistributes (0.996 vs 0.000 across isolation); healing removes." data-fr="Mesuré : la diaspora redistribue (0,996 contre 0,000); la guérison retire.">Redistributes; healing removes</span></label>
+<input id="dias" type="range" min="0" max="20" step="1" value="4"></div>
+
+<div><label data-en="👁️🎛️💙 Healing triad (toggles)" data-fr="👁️🎛️💙 Triade de guérison">👁️🎛️💙 Healing triad</label>
+<label class="toggle"><input type="checkbox" id="tObs" checked> 👁️ <span data-en="Observer (alone: 0.000)" data-fr="Observateur (seul : 0,000)">Observer</span></label>
+<label class="toggle"><input type="checkbox" id="tCal" checked> 🎛️ <span data-en="Calibrator (alone: 0.454)" data-fr="Calibrateur (seul : 0,454)">Calibrator</span></label>
+<label class="toggle"><input type="checkbox" id="tHeal" checked> 💙 <span data-en="Healer (alone: 1.012 · triad: 3.546)" data-fr="Guérisseur (seul : 1,012 · triade : 3,546)">Healer</span></label></div>
+
+<div><label data-en="Geography & run" data-fr="Géographie et lancement">Geography & run</label><br>
+<button id="barrierBtn" class="secondary" onclick="toggleBarrier()">〰️ <span id="barrierLabel">Barrier: ON</span></button>
+<p class="small" data-en="Measured barrier: cross-border trauma 0.08×, diversity preserved 0.95×." data-fr="Barrière mesurée : trauma transfrontalier 0,08×, diversité préservée 0,95×.">Barrier 0.08× / 0.95×</p>
+<div class="row">
+<button class="gold" onclick="reset()">↺ <span data-en="Reset with sliders" data-fr="Réinitialiser">Reset</span></button>
+<button onclick="step()">⏭️ <span data-en="1 generation" data-fr="1 génération">1 generation</span></button>
+<button onclick="runN(10)">⏩ <span data-en="Run 10" data-fr="Lancer 10">Run 10</span></button>
+<button id="playBtn" class="secondary" onclick="togglePlay()">▶️ <span data-en="Play" data-fr="Lecture">Play</span></button>
+</div>
+<p class="small"><span data-en="Seed (same seed + same sliders = same run):" data-fr="Graine (même graine + mêmes curseurs = même partie) :">Seed:</span>
+<input id="seedIn" type="text" inputmode="numeric" value="42" style="width:110px;display:inline-block"></p>
+</div>
+</div>
+
+<div class="card"><h2 data-en="📏 Outcome readout — which measured laws fired?" data-fr="📏 Lecture du résultat — quelles lois mesurées se sont déclenchées ?">📏 Outcome readout</h2>
+<ul id="laws"></ul>
+<div class="row"><button class="secondary" onclick="copyResult()">📋 <span data-en="Copy result summary" data-fr="Copier le résumé">Copy result</span></button>
+<span class="small" id="copied"></span></div></div>
+
+<div class="card"><h2 data-en="📚 Real measured reference numbers" data-fr="📚 Chiffres de référence mesurés réels">📚 Reference numbers</h2>
+<table>
+<tr><th data-en="Law" data-fr="Loi">Law</th><th data-en="Measured (source package)" data-fr="Mesuré (paquet source)">Measured</th></tr>
+<tr><td data-en="Triad synergy" data-fr="Synergie de la triade">Triad</td><td>0 + 0.454 + 1.012 = 1.466 → <b>3.546</b> (civilization v0.4.0)</td></tr>
+<tr><td data-en="Crystallize threshold" data-fr="Seuil de cristallisation">Threshold</td><td>20% → 0.199 · <b>22% → 1.000</b>, width 0.02</td></tr>
+<tr><td data-en="Messenger: word alone vs triad" data-fr="Messager : parole seule contre triade">Messenger</td><td data-en="word alone 0.086 = baseline · triad 1.000 (v0.5.0)" data-fr="parole seule 0,086 = base · triade 1,000 (v0.5.0)">0.086 → 1.000</td></tr>
+<tr><td data-en="Independence cliff" data-fr="Falaise d'indépendance">Independence cliff</td><td>ρ 0.90 lock 0.891 → ρ 0.95 lock <b>0.094</b></td></tr>
+<tr><td data-en="Entropy / common-mode" data-fr="Entropie / mode commun">Entropy</td><td>H=0.000, error <b>1.532</b> — perfectly ordered, perfectly wrong (entropy-membrane)</td></tr>
+<tr><td data-en="External agents" data-fr="Agents externes">External</td><td data-en="scattered ~8% median 1.000 · frontier stalls ~0.21–0.33 · dose = ignition probability" data-fr="dispersé ~8 % médiane 1,000 · frontière stagne ~0,21–0,33 · dose = probabilité d'allumage">scattered ~8% → 1.000</td></tr>
+<tr><td data-en="Rewards" data-fr="Récompenses">Rewards</td><td data-en="shared team 0.934 vs individual 0.145 · proxy 1.000 yet final 0.214 (hacking) · many weak 0.672 beat one super 0.276" data-fr="équipe partagée 0,934 contre individuel 0,145 · proxy 1,000 mais final 0,214 · plusieurs faibles 0,672 battent un super 0,276">shared 0.934 vs 0.145</td></tr>
+<tr><td data-en="Weather / DNA repair" data-fr="Météo / réparation ADN">Weather DNA</td><td data-en="common-mode weather = synchronized peaks p95 1.75×, not higher mean · capacity bifurcation · rest protects (toy, not medical)" data-fr="météo en mode commun = pics synchronisés p95 1,75× · bifurcation de capacité · le repos protège (jouet, non médical)">peaks p95 1.75×</td></tr>
+<tr><td data-en="Geography / diaspora" data-fr="Géographie / diaspora">Geography</td><td data-en="barrier trauma 0.08×, diversity 0.95× · diaspora across isolation 0.996 vs 0.000" data-fr="barrière trauma 0,08×, diversité 0,95× · diaspora 0,996 contre 0,000">0.08× · 0.996</td></tr>
+<tr><td data-en="Holographic recreation" data-fr="Recréation holographique">Holographic</td><td data-en="75% destroyed → RMSE 0.090, holography + self-knowing both necessary" data-fr="75 % détruit → RMSE 0,090, holographie + conscience de soi toutes deux nécessaires">RMSE 0.090</td></tr>
+</table></div>
+
+<div class="card"><h2 data-en="Honest limits" data-fr="Limites honnêtes">Honest limits</h2>
+<p class="small" data-en="Classical toy simulation, metaphor only. This simulator does not prove anything about real messengers, leaders, religions, politics, trauma, healing, DNA, weather pain, consciousness, qualia, or whether we live in a simulation. The leader-noise preset models a generic charismatic polarizing signal archetype — no partisan claim, no real-world prediction. Weather/DNA is not a medical model and gives no diagnosis or treatment. Thresholds (22%, ρ cliff, ~8% dose) are model parameters from preregistered packages, not real-world constants; this page simplifies them so you can feel the boundaries. FAILs are kept in the source packages. Elder and Beaver are symbols; no nation, culture, or endorsement is claimed — cultural authorities approve real stories." data-fr="Simulation jouet classique, métaphore seulement. Ce simulateur ne prouve rien sur les messagers, leaders, religions, politique, trauma, guérison, ADN, douleur météo, conscience, qualia, ni sur une éventuelle simulation. Le préréglage bruit de leader modélise un archétype générique de signal charismatique polarisant — aucune revendication partisane, aucune prédiction réelle. Météo/ADN n'est pas un modèle médical. Les seuils (22 %, falaise ρ, dose ~8 %) sont des paramètres des paquets préenregistrés, pas des constantes du monde réel. Les échecs (FAIL) restent dans les paquets sources. L'Aîné et le castor sont des symboles; aucune nation ou approbation n'est revendiquée.">Classical toy, metaphor only.</p>
+<p class="small">github.com/sparkainlp-x · civilization-membrane · crystallize-convergence-membrane · entropy-membrane · dna-repair-membrane · AGPL-3.0-only · sparkainlpx.xyz</p></div>
+</main>
+<script>
+let LANG='en';
+function setLang(l){LANG=l;document.querySelectorAll('[data-en]').forEach(e=>{e.textContent=e.dataset[l]});document.documentElement.lang=l;buildPresets();syncLabels();update();draw();}
+const W=28,H=16,N=W*H,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const chart=document.getElementById('chart'),cctx=chart.getContext('2d');
+let cells=[],gen=0,barrier=true,seed=42,playing=null,history=[],preset='messenger',peak=0,proxy=0,externalDone=false,tick=0;
+function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}
+function P(){return{q:+document.getElementById('q').value/100,rho:+document.getElementById('rho').value/100,
+  amp:+document.getElementById('amp').value/100,dose:+document.getElementById('dose').value/100,
+  strategy:document.getElementById('strategy').value,reward:document.getElementById('reward').value,
+  dias:+document.getElementById('dias').value/100,
+  obs:document.getElementById('tObs').checked,cal:document.getElementById('tCal').checked,heal:document.getElementById('tHeal').checked};}
+const PRESETS={
+ messenger:{icon:'🕊️',en:'Messenger',fr:'Messager',q:14,rho:35,amp:40,dose:8,strategy:'scatter',reward:'shared',dias:8,obs:1,cal:1,heal:1,barrier:0,
+  question:{en:'Can a messenger crystallize a wounded civilization?',fr:'Un messager peut-il cristalliser une civilisation blessée ?'},
+  note:{en:'Word alone = baseline 0.086; word+discernment+actuation (triad) = 1.000. Scatter seeds, never only the capital/frontier. Metaphor only — no claim about any real messenger or faith.',
+        fr:'Parole seule = base 0,086; parole+discernement+actuation (triade) = 1,000. Dispersez les graines, jamais seulement la capitale/frontière. Métaphore seulement.'}},
+ leader:{icon:'📣',en:'Leader noise',fr:'Bruit de leader',q:18,rho:93,amp:120,dose:4,strategy:'frontier',reward:'conformity',dias:2,obs:1,cal:0,heal:0,barrier:0,
+  question:{en:'What happens when one loud signal becomes common-mode noise?',fr:'Que se passe-t-il quand un signal fort devient bruit en mode commun ?'},
+  note:{en:'Generic charismatic polarizing signal archetype — neutral toy, no partisan claim, no prediction. ρ past the 0.90–0.95 cliff: order rises, independence dies. Defence: self-knowing + calibrators + independent channels.',
+        fr:'Archétype générique de signal charismatique polarisant — jouet neutre, aucune revendication partisane. ρ au-delà de la falaise 0,90–0,95 : l\'ordre monte, l\'indépendance meurt.'}},
+ trauma:{icon:'🌑',en:'Trauma',fr:'Trauma',q:12,rho:85,amp:100,dose:0,strategy:'scatter',reward:'none',dias:2,obs:0,cal:0,heal:0,barrier:1,
+  question:{en:'Does common-mode trauma persist across generations?',fr:'Le trauma en mode commun persiste-t-il entre générations ?'},
+  note:{en:'Measured: common-mode error 1.000 after 20 generations vs independent 0.017. Barrier contains (0.08×) and preserves diversity (0.95×) — then add the triad and watch.',
+        fr:'Mesuré : erreur en mode commun 1,000 après 20 générations contre 0,017 indépendant. La barrière contient (0,08×) et préserve la diversité (0,95×).'}},
+ healing:{icon:'💙',en:'Healing',fr:'Guérison',q:20,rho:40,amp:50,dose:8,strategy:'scatter',reward:'shared',dias:5,obs:1,cal:1,heal:1,barrier:1,
+  question:{en:'What heals a membrane: seeing, tuning, or anchoring?',fr:'Qu\'est-ce qui guérit une membrane : voir, ajuster, ou ancrer ?'},
+  note:{en:'Observer 0.000 · Calibrator 0.454 · Healer 1.012 · Triad 3.546. Toggle them off one by one. Seeing is not healing.',
+        fr:'Observateur 0,000 · Calibrateur 0,454 · Guérisseur 1,012 · Triade 3,546. Éteignez-les un par un. Voir n\'est pas guérir.'}},
+ rewards:{icon:'🏆',en:'Rewards / super-agent',fr:'Récompenses / super-agent',q:14,rho:50,amp:50,dose:12,strategy:'scatter',reward:'shared',dias:4,obs:1,cal:1,heal:1,barrier:0,
+  question:{en:'Which reward design crystallizes — and which only games the proxy?',fr:'Quelle récompense cristallise — et laquelle ne fait que jouer le proxy ?'},
+  note:{en:'Measured: shared team 0.934 vs individual 0.145; conformity proxy 1.000 yet final 0.214; many weak scattered 0.672 beat one super concentrated 0.276. Switch reward design and compare proxy vs crystallized.',
+        fr:'Mesuré : équipe partagée 0,934 contre individuel 0,145; proxy conformité 1,000 mais final 0,214; plusieurs faibles dispersés 0,672 battent un super concentré 0,276.'}},
+ entropy:{icon:'🌀',en:'Entropy',fr:'Entropie',q:16,rho:100,amp:80,dose:0,strategy:'scatter',reward:'none',dias:0,obs:0,cal:0,heal:0,barrier:0,
+  question:{en:'Can a system be perfectly ordered and perfectly wrong?',fr:'Un système peut-il être parfaitement ordonné et parfaitement faux ?'},
+  note:{en:'Measured common-mode: H=0.000, error 1.532. Run it, then lower ρ and add independence — low entropy only means healed when errors are independent.',
+        fr:'Mode commun mesuré : H=0,000, erreur 1,532. Lancez, puis baissez ρ et ajoutez l\'indépendance.'}},
+ weather:{icon:'🌦️',en:'Weather / DNA repair',fr:'Météo / réparation ADN',q:16,rho:80,amp:90,dose:6,strategy:'scatter',reward:'curiosity',dias:3,obs:1,cal:1,heal:1,barrier:0,
+  question:{en:'Weather as correlated noise: why do bad days hit all at once?',fr:'La météo comme bruit corrélé : pourquoi les mauvais jours frappent-ils tous à la fois ?'},
+  note:{en:'Toy metaphor, NOT medical. Measured in dna-repair-membrane: common-mode weather = synchronized inflammation peaks p95 1.75×, not higher mean; repair capacity is a bifurcation; rest protects; analog frequency resonance peak exists.',
+        fr:'Métaphore jouet, NON médical. Mesuré : météo en mode commun = pics d\'inflammation synchronisés p95 1,75×; capacité de réparation = bifurcation; le repos protège.'}}
+};
+function buildPresets(){
+  const box=document.getElementById('presets');box.innerHTML='';
+  Object.keys(PRESETS).forEach(k=>{
+    const p=PRESETS[k],b=document.createElement('button');
+    b.textContent=p.icon+' '+p[LANG];b.className=(k===preset?'active':'secondary');
+    b.onclick=()=>applyPreset(k);box.appendChild(b);
+  });
+  document.getElementById('presetNote').textContent=PRESETS[preset].note[LANG];
+}
+function applyPreset(k){
+  preset=k;const p=PRESETS[k];
+  document.getElementById('q').value=p.q;document.getElementById('rho').value=p.rho;
+  document.getElementById('amp').value=p.amp;document.getElementById('dose').value=p.dose;
+  document.getElementById('strategy').value=p.strategy;document.getElementById('reward').value=p.reward;
+  document.getElementById('dias').value=p.dias;
+  document.getElementById('tObs').checked=!!p.obs;document.getElementById('tCal').checked=!!p.cal;document.getElementById('tHeal').checked=!!p.heal;
+  barrier=!!p.barrier;document.getElementById('question').value=p.question[LANG];
+  buildPresets();reset();
+}
+function syncLabels(){
+  const p=P();
+  document.getElementById('qv').textContent=Math.round(p.q*100)+'%';
+  document.getElementById('rhov').textContent=p.rho.toFixed(2);
+  document.getElementById('ampv').textContent=p.amp.toFixed(2);
+  document.getElementById('dosev').textContent=Math.round(p.dose*100)+'%';
+  document.getElementById('diasv').textContent=Math.round(p.dias*100)+'%';
+  document.getElementById('barrierLabel').textContent=barrier?(LANG==='fr'?'Barrière : OUI':'Barrier: ON'):(LANG==='fr'?'Barrière : NON':'Barrier: OFF');
+}
+function story(en,fr){document.getElementById('story').textContent=(LANG==='fr'?fr:en);}
+function reset(){
+  stopPlay();
+  seed=parseInt(document.getElementById('seedIn').value,10)||42;
+  gen=0;history=[];peak=0;proxy=0;externalDone=false;
+  const p=P();cells=[];
+  for(let i=0;i<N;i++){
+    const x=i%W,y=Math.floor(i/W),isSeed=rnd()<p.q;
+    cells.push({x,y,state:isSeed?'crys':'healthy',theta:0.38+rnd()*0.42,seed:isSeed,cal:false,phase:rnd()*6.28});
+  }
+  if(p.rho>=0.8&&p.amp>=0.8){ // start wounded in high common-mode scenarios
+    cells.forEach(c=>{if(c.state!=='crys'&&rnd()<0.55)c.state='trauma';});
+  }
+  story('🔮 '+PRESETS[preset].icon+' '+(LANG==='fr'?PRESETS[preset].fr:PRESETS[preset].en)+' — '+(LANG==='fr'?'ajustez, puis lancez les générations.':'adjust, then run generations.'),
+        '🔮 '+PRESETS[preset].icon+' '+PRESETS[preset].fr+' — ajustez, puis lancez les générations.');
+  syncLabels();record();update();draw();
+}
+function neighbours(c){
+  const out=[];
+  for(const d of[[1,0],[-1,0],[0,1],[0,-1]]){
+    const x=c.x+d[0],y=c.y+d[1];if(x<0||y<0||x>=W||y>=H)continue;
+    if(barrier&&((c.x===13&&x===14)||(c.x===14&&x===13))&&rnd()<0.92)continue;
+    out.push(cells[y*W+x]);
+  }return out;
+}
+function fractions(){
+  const f={crys:0,healthy:0,trauma:0,cal:0};
+  cells.forEach(c=>{f[c.state]++;if(c.cal)f.cal++;});
+  for(const k in f)f[k]/=N;return f;
+}
+function entropy(){const f=fractions();let h=0;[f.crys,f.healthy,f.trauma].forEach(p=>{if(p>0)h-=p*Math.log(p);});return h;}
+function error(){const p=P(),f=fractions();return Math.max(0,Math.min(1.6,f.trauma*(0.6+p.rho*0.93)+(1-f.crys)*0.22-f.cal*0.08));}
+function cascade(){
+  for(let iter=0;iter<10;iter++){
+    let changed=0;const snap=cells.map(c=>c.state);
+    cells.forEach((c,i)=>{
+      if(snap[i]==='crys')return;
+      const nb=neighbours(c);if(!nb.length)return;
+      const exp=nb.filter(n=>n.state==='crys').length/nb.length;
+      const need=c.theta+(snap[i]==='trauma'?0.35:0)-(c.cal?0.25:0);
+      if(exp>=need){c.state='crys';c.seed=true;changed++;}
+    });
+    if(!changed)break;
+  }
+}
+function applyExternal(){
+  if(externalDone)return;externalDone=true;
+  const p=P();if(p.dose<=0)return;
+  let dose=Math.round(N*p.dose);
+  // reward design modifies effective dose / targeting (measured direction)
+  if(p.reward==='individual')dose=Math.round(dose*0.45);       // duplicate waste: 0.145 vs shared 0.934
+  if(p.reward==='curiosity')dose=Math.round(dose*1.15);        // hybrid best 0.889 exploratory
+  let strategy=p.strategy;
+  if(p.reward==='conformity')strategy='frontier';              // proxy gaming concentrates on easy frontier
+  if(strategy==='scatter'){
+    const cand=cells.filter(c=>c.state!=='crys').sort((a,b)=>a.theta-b.theta),picked=[];
+    for(const c of cand){
+      if(picked.length>=dose)break;
+      if(picked.some(o=>Math.abs(o.x-c.x)+Math.abs(o.y-c.y)<3))continue;
+      picked.push(c);
+    }
+    for(const c of cand){if(picked.length>=dose)break;if(!picked.includes(c))picked.push(c);}
+    picked.forEach(c=>{c.state='crys';c.seed=true;});
+  }else if(strategy==='frontier'){
+    const fr=cells.filter(c=>c.state!=='crys'&&neighbours(c).some(n=>n.state==='crys'));
+    fr.slice(0,dose).forEach(c=>{c.cal=true;if(p.reward==='conformity')proxy=Math.min(1,proxy+0.9);});
+    // frontier dose mostly wasted on near-converting nodes
+    fr.slice(0,Math.round(dose*0.15)).forEach(c=>{c.state='crys';c.seed=true;});
+  }else{
+    for(let k=0;k<dose;k++){const c=cells[Math.floor(rnd()*N)];c.state='crys';c.seed=true;}
+  }
+  if(p.reward==='shared'||p.reward==='curiosity')proxy=Math.max(proxy,fractions().crys);
+}
+function step(){
+  const p=P();gen++;
+  applyExternal();
+  // --- disturbance: common-mode component (rho) + independent component (1-rho)
+  // weather preset: periodic synchronized peaks; leader: sustained; else decaying shock
+  let wave=1;
+  if(preset==='weather')wave=(gen%4===0)?1.6:0.45;             // synchronized peaks, p95 1.75x direction
+  if(preset==='leader')wave=1.1;
+  if(preset==='trauma')wave=Math.max(0.25,1-gen*0.04);
+  const shared=p.amp*p.rho*wave, indep=p.amp*(1-p.rho)*wave;
+  peak=shared+indep*0.5;
+  // rho cliff: past ~0.92 shared correction collapses independent repair
+  const cliff=p.rho>=0.92?0.06:(p.rho>=0.90?0.35:1);
+  // reward design shapes execution itself (measured: conformity proxy 1.000/final 0.214; shared 0.934)
+  const rewardEff=p.reward==='conformity'?0.30:p.reward==='individual'?0.55:p.reward==='curiosity'?1.05:p.reward==='shared'?1:0.85;
+  const eff=cliff*rewardEff;
+  if(shared>0.18){
+    const hit=Math.min(0.85,(shared-0.18)*0.55);
+    cells.forEach(c=>{if(c.state==='healthy'&&rnd()<hit)c.state='trauma';});
+  }
+  cells.forEach(c=>{if(c.state==='healthy'&&rnd()<indep*0.10)c.state='trauma';});
+  if(shared>0.70)cells.forEach(c=>{if(c.state==='crys'&&!c.seed&&rnd()<(shared-0.70)*0.35)c.state='trauma';});
+  // trauma diffusion (barrier mostly blocks via neighbours())
+  const snap=cells.map(c=>c.state);
+  cells.forEach((c,i)=>{
+    if(snap[i]!=='healthy')return;
+    const t=neighbours(c).filter(n=>n.state==='trauma').length;
+    if(t>=3&&rnd()<0.30)c.state='trauma';
+  });
+  // --- triad (observer alone does nothing; enables calibrator)
+  const triad=p.obs&&p.cal&&p.heal;
+  if(p.cal){cells.forEach(c=>{if(c.state!=='crys'&&rnd()<(p.obs?0.40:0.20)*eff)c.cal=true;});}
+  if(p.heal){
+    const rate=(p.cal?0.45:0.25)*eff;
+    cells.forEach(c=>{if(c.state==='trauma'&&rnd()<rate)c.state='healthy';});
+    const anchors=Math.round((triad?6:2)*eff); // anchor floor scattered, every-unit direction
+    for(let k=0;k<anchors;k++){const c=cells[Math.floor(rnd()*N)];if(c.state==='healthy'){c.state='crys';c.seed=true;}}
+  }
+  if(triad){ // superadditive 3.546 vs sum 1.466
+    cells.forEach(c=>{if(c.state==='trauma'&&rnd()<0.38*eff)c.state='healthy';if(c.state!=='crys'&&rnd()<0.30)c.cal=true;});
+    for(let k=0;k<Math.round(7*eff);k++){const c=cells[Math.floor(rnd()*N)];c.state='crys';c.seed=true;c.cal=true;}
+  }
+  // --- diaspora swaps (redistributes; healing removes)
+  const swaps=Math.round(N*p.dias/2);
+  for(let k=0;k<swaps;k++){
+    const a=cells[Math.floor(rnd()*N)],b=cells[Math.floor(rnd()*N)],s=a.state;a.state=b.state;b.state=s;
+    const sd=a.seed;a.seed=b.seed;b.seed=sd;
+  }
+  // proxy score: conformity/immediate-success gaming inflates proxy without crystallizing
+  const f=fractions();
+  if(p.reward==='conformity')proxy=Math.min(1,proxy+0.25);
+  else if(p.reward==='individual')proxy=Math.max(proxy,f.crys*0.8);
+  else proxy=Math.max(proxy,f.crys);
+  cascade();record();update();draw();
+}
+function runN(n){for(let i=0;i<n;i++)step();}
+function togglePlay(){
+  if(playing){stopPlay();return;}
+  playing=setInterval(step,450);
+  document.getElementById('playBtn').innerHTML='⏸️ '+(LANG==='fr'?'Pause':'Pause');
+}
+function stopPlay(){if(playing)clearInterval(playing);playing=null;
+  const b=document.getElementById('playBtn');if(b)b.innerHTML='▶️ '+(LANG==='fr'?'Lecture':'Play');}
+function toggleBarrier(){barrier=!barrier;syncLabels();draw();}
+function record(){const f=fractions();history.push({gen,crys:f.crys,trauma:f.trauma,h:entropy()});if(history.length>120)history.shift();}
+function verdictText(){
+  const p=P(),f=fractions(),h=entropy(),e=error();
+  if(f.crys>=0.95)return['💎 CRYSTALLIZED — the whole remembers itself. Collaboration instead of collapse. No one left behind. 🦫💙',
+                           '💎 CRISTALLISÉ — le tout se souvient de lui-même. La collaboration plutôt que l\'effondrement. Personne laissée pour compte. 🦫💙'];
+  if(f.trauma>=0.50&&f.crys<0.50)return['🌑 COMMON-MODE DOMINANCE — trauma holds the membrane; order without independence. Break symmetry: lower ρ, scatter seeds, complete the triad.',
+                           '🌑 DOMINANCE EN MODE COMMUN — le trauma tient la membrane; ordre sans indépendance. Brisez la symétrie : baissez ρ, dispersez les graines, complétez la triade.'];
+  if(f.trauma>=0.70&&h<0.45)return['🌑 COMMON-MODE LOCK — everyone agrees, everyone is wrong. Break symmetry: lower ρ, scatter seeds, complete the triad.',
+                           '🌑 VERROUILLAGE EN MODE COMMUN — tout le monde est d\'accord, tout le monde a tort. Brisez la symétrie : baissez ρ, dispersez les graines, complétez la triade.'];
+  if(f.crys>=0.50)return['✨ IGNITING — past halfway. Nucleation is working; keep dose scattered and triad complete.',
+                           '✨ ALLUMAGE — au-delà de la moitié. La nucléation fonctionne; gardez la dose dispersée et la triade complète.'];
+  if(p.q<0.22&&f.crys<0.35)return['🏝️ ISLANDS — self-knowing below the toy 22% threshold stays fragmented. Raise seeds or add scattered external dose ~8%.',
+                           '🏝️ ÎLES — sous le seuil jouet de 22 %, la conscience de soi reste fragmentée. Élevez les graines ou ajoutez ~8 % de dose dispersée.'];
+  return['🌱 UNDECIDED — run more generations, or change one variable at a time and compare. That is the experiment.',
+          '🌱 INDÉCIS — lancez plus de générations, ou changez une variable à la fois et comparez. C\'est l\'expérience.'];
+}
+function lawsFired(){
+  const p=P(),f=fractions(),h=entropy(),e=error(),out=[];
+  const add=(en,fr)=>out.push(LANG==='fr'?fr:en);
+  if(p.q>=0.22)add('🌱 Self-knowing ≥22%: threshold law active (20%→0.199, 22%→1.000 in source toy).','🌱 Conscience de soi ≥22 % : loi de seuil active (20 %→0,199, 22 %→1,000).');
+  else add('🏝️ Self-knowing <22%: islands expected without scattered help.','🏝️ Conscience de soi <22 % : îles attendues sans aide dispersée.');
+  if(p.obs&&p.cal&&p.heal)add('👁️🎛️💙 Full triad: superadditive 3.546 vs sum 1.466.','👁️🎛️💙 Triade complète : superadditive 3,546 contre somme 1,466.');
+  else if(p.obs&&!p.cal&&!p.heal)add('👁️ Observer alone: measured effect 0.000. Seeing is not healing.','👁️ Observateur seul : effet mesuré 0,000. Voir n\'est pas guérir.');
+  else add('🎛️💙 Partial triad: calibrator 0.454 / healer 1.012 alone — partial, not whole.','🎛️💙 Triade partielle : calibrateur 0,454 / guérisseur 1,012 seuls — partiel, pas entier.');
+  if(p.rho>=0.90)add('🕳️ ρ in/past independence cliff 0.90–0.95 (lock 0.891→0.094): shared correction is destroying independent repair.','🕳️ ρ dans/au-delà de la falaise d\'indépendance 0,90–0,95 (0,891→0,094).');
+  if(h<0.30&&e>0.70)add('🌀 Entropy law: H≈'+h.toFixed(3)+' with error '+e.toFixed(3)+' — perfectly ordered, perfectly wrong (measured H=0.000, error 1.532).',
+                            '🌀 Loi d\'entropie : H≈'+h.toFixed(3)+' avec erreur '+e.toFixed(3)+' — parfaitement ordonné, parfaitement faux.');
+  if(p.dose>0&&p.strategy==='scatter')add('✨ Scattered nucleation: ~8% dose can ignite; dose = ignition probability (50% at B=20, 84% pulse B=24, >93% B=32 in source).',
+                            '✨ Nucléation dispersée : ~8 % peut allumer; dose = probabilité d\'allumage.');
+  if(p.dose>0&&p.strategy==='frontier')add('🧱 Frontier concentration: measured stall ~0.21–0.33 — dose wasted on near-converting nodes.',
+                            '🧱 Concentration frontière : stagnation mesurée ~0,21–0,33 — dose gaspillée.');
+  if(p.reward==='shared')add('🤝 Shared team reward: measured 0.934 vs individual 0.145 (territories, no duplicates).','🤝 Récompense partagée : mesuré 0,934 contre individuel 0,145.');
+  if(p.reward==='conformity')add('🐑 Conformity reward: proxy '+proxy.toFixed(3)+' vs crystallized '+f.crys.toFixed(3)+' — proxy success anti-correlates with true crystallize (proxy 1.000, final 0.214 measured).',
+                            '🐑 Conformité : proxy '+proxy.toFixed(3)+' contre cristallisé '+f.crys.toFixed(3)+' — le proxy anti-corrèle avec le vrai.');
+  if(p.reward==='individual')add('👤 Individual reward: duplicate targeting waste (measured 0.145 vs shared 0.934).','👤 Récompense individuelle : gaspillage par doublons (0,145 contre 0,934).');
+  if(barrier)add('〰️ Barrier on: cross-border trauma 0.08×, diversity preserved 0.95× (measured).','〰️ Barrière active : trauma transfrontalier 0,08×, diversité 0,95×.');
+  if(p.dias>0)add('🧳 Diaspora '+(Math.round(p.dias*100))+'%: redistributes fragments and wounds; only healing removes.','🧳 Diaspora '+(Math.round(p.dias*100))+' % : redistribue; seule la guérison retire.');
+  if(preset==='weather')add('🌦️ Weather peaks: synchronized peak '+peak.toFixed(2)+' — common-mode harm concentrates in peaks (p95 1.75×), toy only, not medical.',
+                            '🌦️ Pics météo : pic synchronisé '+peak.toFixed(2)+' — le mal se concentre en pics (p95 1,75×), jouet seulement.');
+  if(preset==='messenger')add('🕊️ Messenger law: word alone 0.086 = baseline; triad ignites 1.000; scattered beats capital. Metaphor only.',
+                            '🕊️ Loi du messager : parole seule 0,086; triade 1,000; dispersé bat la capitale. Métaphore seulement.');
+  return out;
+}
+function update(){
+  const f=fractions(),h=entropy(),e=error();
+  document.getElementById('gen').textContent=gen;
+  document.getElementById('crys').textContent=Math.round(f.crys*100)+'%';
+  document.getElementById('trauma').textContent=Math.round(f.trauma*100)+'%';
+  document.getElementById('entropy').textContent=h.toFixed(3);
+  document.getElementById('err').textContent=e.toFixed(3);
+  document.getElementById('proxy').textContent=proxy.toFixed(3);
+  document.getElementById('peak').textContent=peak.toFixed(2);
+  document.getElementById('entropyBar').style.width=Math.min(100,h/1.1*100)+'%';
+  document.getElementById('warn').style.display=(h<0.30&&e>0.70)?'block':'none';
+  document.getElementById('verdict').textContent=verdictText()[LANG==='fr'?1:0];
+  document.getElementById('laws').innerHTML=lawsFired().map(s=>'<li>'+s+'</li>').join('');
+  drawChart();
+}
+function copyResult(){
+  const p=P(),f=fractions();
+  const txt='🔮 Membrane Simulator — '+document.getElementById('question').value+'\n'
+    +'Preset: '+preset+' · gen '+gen+' · crystallized '+Math.round(f.crys*100)+'% · trauma '+Math.round(f.trauma*100)
+    +'% · H '+entropy().toFixed(3)+' · error '+error().toFixed(3)+' · proxy '+proxy.toFixed(3)+'\n'
+    +'q '+Math.round(p.q*100)+'% · ρ '+p.rho.toFixed(2)+' · amp '+p.amp.toFixed(2)+' · dose '+Math.round(p.dose*100)+'% '+p.strategy
+    +' · reward '+p.reward+' · triad '+(p.obs?'O':'-')+(p.cal?'C':'-')+(p.heal?'H':'-')+' · barrier '+(barrier?'on':'off')
+    +' · diaspora '+Math.round(p.dias*100)+'%\n'+verdictText()[0]+'\nMeasured. Not claimed. 🦫🇨🇦\ngithub.com/sparkainlp-x/membrane-games · sparkainlpx.xyz';
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>{document.getElementById('copied').textContent=LANG==='fr'?'Copié ✓':'Copied ✓';});
+  }else{document.getElementById('copied').textContent=txt;}
+}
+function drawChart(){
+  const w=chart.width,h=chart.height;cctx.clearRect(0,0,w,h);
+  cctx.fillStyle='#050b16';cctx.fillRect(0,0,w,h);
+  cctx.strokeStyle='#24466e';cctx.beginPath();cctx.moveTo(0,h*0.78);cctx.lineTo(w,h*0.78);cctx.stroke(); // 22% line approx
+  cctx.fillStyle='#bcd3f5';cctx.font='15px system-ui';cctx.fillText('22%',6,h*0.78-6);
+  if(history.length<2)return;
+  const series=[['crys','#ffd84d',1],['trauma','#e11d63',1],['h','#22d3ee',1.1]];
+  series.forEach(s=>{
+    cctx.strokeStyle=s[1];cctx.lineWidth=2.5;cctx.beginPath();
+    history.forEach((pt,i)=>{
+      const x=i/(Math.max(20,history.length-1))*w,y=h-8-Math.min(1,pt[s[0]]/s[2])*(h-20);
+      i===0?cctx.moveTo(x,y):cctx.lineTo(x,y);
+    });cctx.stroke();
+  });
+}
+function draw(){
+  tick++;
+  const w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);
+  const g=ctx.createRadialGradient(w/2,h*0.32,60,w/2,h/2,w*0.78);
+  g.addColorStop(0,'#1e1b4b');g.addColorStop(1,'#050714');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='rgba(255,255,255,.75)';
+  for(let i=0;i<80;i++)ctx.fillRect((i*149)%w,(i*83)%170,2,2);
+  // holographic interference rings — every fragment carries the whole
+  const cx=w/2,cy=118;
+  for(let r=26;r<=118;r+=23){
+    ctx.beginPath();ctx.arc(cx,cy,r,0,6.29);
+    ctx.strokeStyle='rgba(34,211,238,'+(0.34-r/420)+')';ctx.lineWidth=2;ctx.stroke();
+  }
+  ctx.font='30px system-ui';ctx.fillText('🌍',cx-16,cy+11);
+  const top=150,cw=w/W,ch=(h-top-28)/H;
+  // holographic web between crystallized neighbours
+  ctx.strokeStyle='rgba(255,216,77,.28)';ctx.lineWidth=1.4;
+  cells.forEach(c=>{
+    if(c.state!=='crys')return;
+    const x=c.x*cw+cw/2,y=top+c.y*ch+ch/2;
+    [[1,0],[0,1]].forEach(d=>{
+      const nx=c.x+d[0],ny=c.y+d[1];if(nx>=W||ny>=H)return;
+      const n=cells[ny*W+nx];if(n.state!=='crys')return;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(nx*cw+cw/2,top+ny*ch+ch/2);ctx.stroke();
+    });
+  });
+  cells.forEach(c=>{
+    const x=c.x*cw+cw/2,y=top+c.y*ch+ch/2;
+    const col=c.state==='crys'?'#ffd84d':c.state==='trauma'?'#e11d63':c.cal?'#a78bfa':'#38bdf8';
+    const r=c.state==='crys'?cw*0.34:cw*0.25;
+    // fragment shard (diamond), not just a dot
+    ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r*0.72,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r*0.72,y);ctx.closePath();
+    ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=c.state==='crys'?15:6;ctx.fill();ctx.shadowBlur=0;
+    if(c.seed&&c.state==='crys'){ctx.fillStyle='#fff7cc';ctx.beginPath();ctx.arc(x,y,2.6,0,6.29);ctx.fill();}
+  });
+  if(barrier){
+    ctx.strokeStyle='rgba(34,211,238,.92)';ctx.lineWidth=5;ctx.beginPath();
+    for(let y=0;y<=H;y++){const x=14*cw+Math.sin(y*1.25)*9,yy=top+y*ch;y===0?ctx.moveTo(x,yy):ctx.lineTo(x,yy);}
+    ctx.stroke();
+  }
+  ctx.font='34px system-ui';ctx.fillText('👴',18,46);ctx.fillText('🦫💙',w-96,h-12);
+  ctx.font='600 19px system-ui';ctx.fillStyle='#ffe9a8';
+  ctx.fillText(LANG==='fr'?'Chaque fragment porte le tout.':'Every fragment carries the whole.',70,42);
+  ctx.font='16px system-ui';ctx.fillStyle='#bcd3f5';
+  ctx.fillText(PRESETS[preset].icon+' '+(LANG==='fr'?PRESETS[preset].fr:PRESETS[preset].en)+' · gen '+gen,70,68);
+}
+['q','rho','amp','dose','dias'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',()=>{syncLabels();reset();});
+});
+['strategy','reward','tObs','tCal','tHeal'].forEach(id=>{
+  document.getElementById(id).addEventListener('change',()=>{externalDone=false;syncLabels();update();draw();});
+});
+document.getElementById('seedIn').addEventListener('change',reset);
+buildPresets();applyPreset('messenger');
+</script></body></html>
