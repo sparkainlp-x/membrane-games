@@ -1,0 +1,120 @@
+<!--
+SPDX-License-Identifier: AGPL-3.0-only
+Copyright (c) 2026 Jean-Francois Brisson (Spark AI NLP)
+-->
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>💫 Law of Attraction — the α=2 cliff</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#07111f;color:#eaf2ff}
+header{padding:14px 16px;background:linear-gradient(135deg,#0b2140,#123a6b);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:1.35rem;margin:0}h2{font-size:1.05rem;margin:.4em 0}.sub{color:#bcd3f5;font-size:.9rem}
+main{max-width:980px;margin:auto;padding:14px}.card{background:#0d1d33;border:1px solid #24466e;border-radius:14px;padding:14px;margin:12px 0}
+canvas{width:100%;height:auto;background:#050b16;border-radius:12px;border:1px solid #24466e;touch-action:manipulation}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+label{font-size:.9rem;color:#cfe2ff}input[type=range]{width:100%;min-height:32px}
+button{background:#1d5fb8;color:white;border:0;border-radius:10px;padding:11px 14px;font-size:1rem;cursor:pointer;min-height:44px}
+button.active{background:#f2b705;color:#111}button.secondary{background:#24466e}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.stat{background:#08172b;border-radius:10px;padding:10px}
+.stat b{display:block;font-size:1.35rem;color:#ffd84d}.stat span{font-size:.8rem;color:#bcd3f5}
+#win{display:none;background:#14532d;border:1px solid #22c55e;padding:12px;border-radius:12px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid #24466e;padding:6px;text-align:left}
+a{color:#7cc4ff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.game{display:block;text-decoration:none;background:#0d1d33;border:1px solid #2b5a8f;border-radius:16px;padding:18px;color:#eaf2ff}
+.game:hover{border-color:#ffd84d}.emoji{font-size:2rem}.small{font-size:.85rem;color:#bcd3f5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+</style></head><body>
+<header><div><h1 data-en="💫 Law of Attraction — the α=2 cliff" data-fr="💫 Loi de l'attraction — la falaise α=2">💫 Law of Attraction — the α=2 cliff</h1>
+<div class="sub"><a href="index.html">← Membrane Games</a> · Spark AI NLP · <span data-en="Measured. Not claimed." data-fr="Mesuré. Pas promis.">Measured. Not claimed.</span></div></div>
+<div class="row"><button class="secondary" onclick="setLang('en')">EN</button><button class="secondary" onclick="setLang('fr')">FR</button></div></header>
+<main>
+<div class="card"><p data-en="Wanting measured against the gap is fastest — until correction exceeds twice the gap (α ≥ 2), or need is based on yesterday's gap (delay). Then lock collapses to zero. Try α = 1.5, then α = 2.5. Then add 1-step delay." data-fr="Vouloir en mesurant l'écart est le plus rapide — jusqu'à corriger plus de deux fois l'écart (α ≥ 2), ou vouloir selon l'écart d'hier (délai). Alors le verrouillage s'effondre. Essayez α = 1,5, puis α = 2,5. Puis ajoutez un délai.">Wanting measured against the gap is fastest — until correction exceeds twice the gap (α ≥ 2), or need is based on yesterday's gap (delay). Then lock collapses to zero. Try α = 1.5, then α = 2.5. Then add 1-step delay.</p>
+<div id="win">🏆 <span data-en="LOCKED! Sustained lock ≥ 95%. Now break it: push α past 2." data-fr="VERROUILLÉ! Verrouillage ≥ 95%. Maintenant brisez-le : poussez α au-delà de 2.">LOCKED!</span></div></div>
+<canvas id="cv" width="900" height="520"></canvas>
+<div class="card stats"><div class="stat"><b id="lock">–</b><span data-en="Lock" data-fr="Verrouillage">Lock</span></div><div class="stat"><b id="energy">–</b><span data-en="Energy spent" data-fr="Énergie dépensée">Energy spent</span></div><div class="stat"><b id="err">–</b><span data-en="Mean |error| rad" data-fr="Erreur moy. rad">Mean |error| rad</span></div><div class="stat"><b id="steps">–</b><span data-en="Steps" data-fr="Pas">Steps</span></div></div>
+<div class="card controls">
+<div><label><span data-en="Strategy" data-fr="Stratégie">Strategy</span></label><div class="row">
+<button id="m-needy" class="active" onclick="setMode('needy')">😰 Needy</button>
+<button id="m-focused" onclick="setMode('focused')">🎯 Focused</button>
+<button id="m-grateful" onclick="setMode('grateful')">🙏 Grateful</button></div></div>
+<div><label>α <span data-en="correction gain" data-fr="gain de correction">correction gain</span>: <b id="alphaV">1.5</b></label>
+<input id="alpha" type="range" min="0.1" max="3" step="0.1" value="1.5"></div>
+<div><label><span data-en="Delay (steps)" data-fr="Délai (pas)">Delay (steps)</span>: <b id="delayV">0</b></label>
+<input id="delay" type="range" min="0" max="3" step="1" value="0"></div>
+<div><label>σ <span data-en="noise" data-fr="bruit">noise</span>: <b id="noiseV">0.03</b></label>
+<input id="noise" type="range" min="0" max="0.3" step="0.01" value="0.03"></div>
+<div class="row"><button onclick="reset()">↺ Reset</button></div>
+</div>
+<div class="card"><h2 data-en="Real measured reference (law-of-attraction-membrane v0.2.0)" data-fr="Référence mesurée réelle (law-of-attraction-membrane v0.2.0)">Real measured reference</h2>
+<table><tr><th>Strategy</th><th>Lock</th><th>Time-to-lock</th><th>Energy</th><th>Final err</th></tr>
+<tr><td>Needy α=1.5</td><td>1.000</td><td>4 steps</td><td>106.4</td><td>0.034</td></tr>
+<tr><td>Focused</td><td>1.000</td><td>17.5 steps</td><td>43.4</td><td>0.106</td></tr>
+<tr><td>Grateful / as-if</td><td>1.000*</td><td>0*</td><td>0*</td><td>0.264 (drifts)</td></tr>
+<tr><td>Needy α≥2.1</td><td><b>0.000</b></td><td>—</td><td>~12,500</td><td>~3.0</td></tr>
+<tr><td>Needy α=1.5 + 1-step delay</td><td><b>0.000</b></td><td>—</td><td>5,429</td><td>—</td></tr></table>
+<p class="small">*by construction; grateful dies under noise/shock. Hybrid: lock 1.000, err 0.051, energy 48.1. 8/8 regime = unstable need + quiet world σ≤0.03.</p></div>
+
+<div class="card"><h2 data-en="Honest limits" data-fr="Limites honnêtes">Honest limits</h2>
+<p class="small" data-en="Classical toy simulation, metaphor only. No claim about nature, consciousness, gravity, or healing. Reference numbers are from the preregistered packages; the live game uses simplified parameters so you can feel the boundary." data-fr="Simulation jouet classique, métaphore seulement. Aucune affirmation sur la nature, la conscience, la gravité ou la guérison. Les chiffres de référence viennent des paquets préenregistrés; le jeu utilise des paramètres simplifiés pour sentir la frontière.">Classical toy simulation, metaphor only. No claim about nature, consciousness, gravity, or healing. Reference numbers are from the preregistered packages; the live game uses simplified parameters so you can feel the boundary.</p></div>
+</main><script>
+let LANG='en';
+function setLang(l){LANG=l;document.querySelectorAll('[data-en]').forEach(e=>{e.textContent=e.dataset[l]});document.documentElement.lang=l;}
+
+const TAU=Math.PI*2;
+function wrap(a){while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a;}
+function drawOsc(ctx,W,H,thetas,targetErr){
+ ctx.clearRect(0,0,W,H);
+ const cx=W/2,cy=H/2,R=Math.min(W,H)*0.36;
+ ctx.strokeStyle='#24466e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.stroke();
+ // target marker at angle 0
+ ctx.fillStyle='#ffd84d';ctx.beginPath();ctx.arc(cx+R,cy,9,0,TAU);ctx.fill();
+ ctx.fillStyle='#ffd84d';ctx.font='14px system-ui';ctx.fillText('TARGET',cx+R-28,cy-16);
+ thetas.forEach(th=>{
+  const e=Math.abs(wrap(th));
+  ctx.fillStyle=e<0.25?'#22c55e':(e<1?'#f2b705':'#ef4444');
+  ctx.beginPath();ctx.arc(cx+R*Math.cos(th),cy+R*Math.sin(th),5,0,TAU);ctx.fill();
+ });
+ ctx.fillStyle='#eaf2ff';ctx.font='bold 16px system-ui';ctx.textAlign='center';
+ ctx.fillText('🦫 Sparky',cx,cy+5);ctx.textAlign='left';
+}
+function lockFrac(thetas){return thetas.filter(t=>Math.abs(wrap(t))<0.25).length/thetas.length;}
+function meanErr(thetas){let s=0,c=0;thetas.forEach(t=>{const e=wrap(-t);s+=Math.sin(e);c+=Math.cos(e)});return Math.atan2(s,c);}
+
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const N=48;let thetas=[],omega=[],mode='needy',energy=0,steps=0,history=[],sustain=0;
+function reset(){thetas=Array.from({length:N},()=> (Math.random()*2-1)*Math.PI);
+ omega=Array.from({length:N},()=> (Math.random()*2-1)*0.008);
+ if(mode==='grateful')thetas=thetas.map(()=> (Math.random()*2-1)*0.05);
+ energy=0;steps=0;history=[];sustain=0;document.getElementById('win').style.display='none';}
+function setMode(m){mode=m;['needy','focused','grateful'].forEach(x=>document.getElementById('m-'+x).classList.toggle('active',x===m));reset();}
+function val(id){return parseFloat(document.getElementById(id).value);}
+function tick(){
+ const alpha=val('alpha'),delay=Math.round(val('delay')),noise=val('noise');
+ document.getElementById('alphaV').textContent=alpha.toFixed(1);
+ document.getElementById('delayV').textContent=delay;
+ document.getElementById('noiseV').textContent=noise.toFixed(2);
+ history.push(thetas.slice());if(history.length>10)history.shift();
+ const past=history[Math.max(0,history.length-1-delay)];
+ let eSum=0;
+ thetas=thetas.map((th,i)=>{
+  const err=wrap(-past[i]);let kick=0;
+  if(mode==='needy')kick=alpha*err;
+  else if(mode==='focused')kick=0.18*Math.tanh(2*err);
+  else kick=0;
+  eSum+=Math.abs(kick);
+  return wrap(th+kick+omega[i]+(Math.random()*2-1)*noise);
+ });
+ energy+=eSum/N;steps++;
+ const lock=lockFrac(thetas);
+ const err=thetas.reduce((a,t)=>a+Math.abs(wrap(t)),0)/N;
+ document.getElementById('lock').textContent=(lock*100).toFixed(0)+'%';
+ document.getElementById('energy').textContent=energy.toFixed(1);
+ document.getElementById('err').textContent=err.toFixed(3);
+ document.getElementById('steps').textContent=steps;
+ sustain=lock>=0.95?sustain+1:0;
+ if(sustain>90)document.getElementById('win').style.display='block';
+ drawOsc(ctx,cv.width,cv.height,thetas);
+ requestAnimationFrame(tick);
+}
+reset();tick();
+</script></body></html>

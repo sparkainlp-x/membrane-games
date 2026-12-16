@@ -1,0 +1,96 @@
+<!--
+SPDX-License-Identifier: AGPL-3.0-only
+Copyright (c) 2026 Jean-Francois Brisson (Spark AI NLP)
+-->
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>⚖️ Symmetry Breaker — error = (1−f)B</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#07111f;color:#eaf2ff}
+header{padding:14px 16px;background:linear-gradient(135deg,#0b2140,#123a6b);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:1.35rem;margin:0}h2{font-size:1.05rem;margin:.4em 0}.sub{color:#bcd3f5;font-size:.9rem}
+main{max-width:980px;margin:auto;padding:14px}.card{background:#0d1d33;border:1px solid #24466e;border-radius:14px;padding:14px;margin:12px 0}
+canvas{width:100%;height:auto;background:#050b16;border-radius:12px;border:1px solid #24466e;touch-action:manipulation}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+label{font-size:.9rem;color:#cfe2ff}input[type=range]{width:100%;min-height:32px}
+button{background:#1d5fb8;color:white;border:0;border-radius:10px;padding:11px 14px;font-size:1rem;cursor:pointer;min-height:44px}
+button.active{background:#f2b705;color:#111}button.secondary{background:#24466e}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.stat{background:#08172b;border-radius:10px;padding:10px}
+.stat b{display:block;font-size:1.35rem;color:#ffd84d}.stat span{font-size:.8rem;color:#bcd3f5}
+#win{display:none;background:#14532d;border:1px solid #22c55e;padding:12px;border-radius:12px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid #24466e;padding:6px;text-align:left}
+a{color:#7cc4ff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.game{display:block;text-decoration:none;background:#0d1d33;border:1px solid #2b5a8f;border-radius:16px;padding:18px;color:#eaf2ff}
+.game:hover{border-color:#ffd84d}.emoji{font-size:2rem}.small{font-size:.85rem;color:#bcd3f5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+</style></head><body>
+<header><div><h1 data-en="⚖️ Symmetry Breaker — error = (1−f)B" data-fr="⚖️ Briseur de symétrie — erreur = (1−f)B">⚖️ Symmetry Breaker — error = (1−f)B</h1>
+<div class="sub"><a href="index.html">← Membrane Games</a> · Spark AI NLP · <span data-en="Measured. Not claimed." data-fr="Mesuré. Pas promis.">Measured. Not claimed.</span></div></div>
+<div class="row"><button class="secondary" onclick="setLang('en')">EN</button><button class="secondary" onclick="setLang('fr')">FR</button></div></header>
+<main>
+<div class="card"><p data-en="Recalibration is symmetry breaking; every failure is an unbroken symmetry. A trusted anchor floor f in every update breaks common-mode symmetry — error becomes exactly (1−f)B. Set B = 1.5 and drive error under 0.15. Note: a voted anchor gets punished; a trusted minority alone never restores lock. The anchor must be in every kick, and not pulled by its own term." data-fr="Le recalibrage est une rupture de symétrie; chaque échec est une symétrie intacte. Un ancrage de confiance f dans chaque mise à jour brise le mode commun — l'erreur devient exactement (1−f)B. Mettez B = 1,5 et descendez l'erreur sous 0,15.">Error = (1−f)B exactly. Set B=1.5, drive error under 0.15.</p>
+<div id="win">🏆 <span data-en="SYMMETRY BROKEN — error under 0.15 at B ≥ 1.5." data-fr="SYMÉTRIE BRISÉE — erreur sous 0,15 à B ≥ 1,5.">SYMMETRY BROKEN!</span></div></div>
+<canvas id="cv" width="900" height="520"></canvas>
+<div class="card stats"><div class="stat"><b id="err">–</b><span data-en="Measured error" data-fr="Erreur mesurée">Measured error</span></div><div class="stat"><b id="formula">–</b><span data-en="(1−f)B formula" data-fr="Formule (1−f)B">(1−f)B formula</span></div><div class="stat"><b id="lock">–</b><span data-en="Lock" data-fr="Verrouillage">Lock</span></div><div class="stat"><b id="score">–</b><span data-en="Score" data-fr="Score">Score</span></div></div>
+<div class="card controls">
+<div><label>B <span data-en="common-mode bias" data-fr="biais mode commun">common-mode bias</span>: <b id="bV">1.5</b></label>
+<input id="bias" type="range" min="0" max="2" step="0.1" value="1.5"></div>
+<div><label>f <span data-en="anchor floor (every kick)" data-fr="plancher d'ancrage (chaque impulsion)">anchor floor</span>: <b id="fV">0.00</b></label>
+<input id="floor" type="range" min="0" max="1" step="0.01" value="0"></div>
+<div class="row"><button onclick="reset()">↺ Reset</button></div>
+</div>
+<div class="card"><h2 data-en="Real measured reference (symmetry-autocorrection v0.1.0, 10/10)" data-fr="Référence mesurée (symmetry-autocorrection v0.1.0, 10/10)">Real measured reference</h2>
+<table><tr><th>f</th><th>0</th><th>0.25</th><th>0.50</th><th>0.75</th></tr>
+<tr><td>Final error (B=1)</td><td>1.000</td><td>0.750</td><td>0.500</td><td>0.250</td></tr></table>
+<p class="small" data-en="Exact law (1−f)B. Adaptive sharing: lock 0.000→1.000, energy 44.9. Context savings peak2 0.040 vs 0.300. Boundaries: trusted minority f=0.50 lock 0.000; voted anchor err 0.982 vs trusted 0.750." data-fr="Loi exacte (1−f)B. Partage adaptatif : verrouillage 0→1,000. Limites : minorité de confiance seule, verrouillage 0,000.">Exact law (1−f)B. Boundaries kept.</p></div>
+
+<div class="card"><h2 data-en="Honest limits" data-fr="Limites honnêtes">Honest limits</h2>
+<p class="small" data-en="Classical toy simulation, metaphor only. No claim about nature, consciousness, gravity, or healing. Reference numbers are from the preregistered packages; the live game uses simplified parameters so you can feel the boundary." data-fr="Simulation jouet classique, métaphore seulement. Aucune affirmation sur la nature, la conscience, la gravité ou la guérison. Les chiffres de référence viennent des paquets préenregistrés; le jeu utilise des paramètres simplifiés pour sentir la frontière.">Classical toy simulation, metaphor only. No claim about nature, consciousness, gravity, or healing. Reference numbers are from the preregistered packages; the live game uses simplified parameters so you can feel the boundary.</p></div>
+</main><script>
+let LANG='en';
+function setLang(l){LANG=l;document.querySelectorAll('[data-en]').forEach(e=>{e.textContent=e.dataset[l]});document.documentElement.lang=l;}
+
+const TAU=Math.PI*2;
+function wrap(a){while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a;}
+function drawOsc(ctx,W,H,thetas,targetErr){
+ ctx.clearRect(0,0,W,H);
+ const cx=W/2,cy=H/2,R=Math.min(W,H)*0.36;
+ ctx.strokeStyle='#24466e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.stroke();
+ // target marker at angle 0
+ ctx.fillStyle='#ffd84d';ctx.beginPath();ctx.arc(cx+R,cy,9,0,TAU);ctx.fill();
+ ctx.fillStyle='#ffd84d';ctx.font='14px system-ui';ctx.fillText('TARGET',cx+R-28,cy-16);
+ thetas.forEach(th=>{
+  const e=Math.abs(wrap(th));
+  ctx.fillStyle=e<0.25?'#22c55e':(e<1?'#f2b705':'#ef4444');
+  ctx.beginPath();ctx.arc(cx+R*Math.cos(th),cy+R*Math.sin(th),5,0,TAU);ctx.fill();
+ });
+ ctx.fillStyle='#eaf2ff';ctx.font='bold 16px system-ui';ctx.textAlign='center';
+ ctx.fillText('🦫 Sparky',cx,cy+5);ctx.textAlign='left';
+}
+function lockFrac(thetas){return thetas.filter(t=>Math.abs(wrap(t))<0.25).length/thetas.length;}
+function meanErr(thetas){let s=0,c=0;thetas.forEach(t=>{const e=wrap(-t);s+=Math.sin(e);c+=Math.cos(e)});return Math.atan2(s,c);}
+
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const N=48;let thetas=[],e=1.5,spread=[];
+function reset(){spread=Array.from({length:N},()=> (Math.random()*2-1)*0.12);e=parseFloat(document.getElementById('bias').value);document.getElementById('win').style.display='none';}
+function val(id){return parseFloat(document.getElementById(id).value);}
+function tick(){
+ const B=val('bias'),f=val('floor');
+ document.getElementById('bV').textContent=B.toFixed(1);
+ document.getElementById('fV').textContent=f.toFixed(2);
+ const target=(1-f)*B;
+ e+=(target-e)*0.04;
+ thetas=spread.map(s=>wrap(e+s+(Math.random()*2-1)*0.01));
+ const lock=lockFrac(thetas);
+ document.getElementById('err').textContent=Math.abs(e).toFixed(3);
+ document.getElementById('formula').textContent=target.toFixed(3);
+ document.getElementById('lock').textContent=(lock*100).toFixed(0)+'%';
+ document.getElementById('score').textContent=Math.max(0,Math.round(1000*(1-Math.abs(e)/2)));
+ if(B>=1.5&&Math.abs(e)<0.15)document.getElementById('win').style.display='block';
+ drawOsc(ctx,cv.width,cv.height,thetas);
+ ctx.fillStyle='#ffd84d';ctx.font='bold 18px system-ui';
+ ctx.fillText('error = (1−f)B = '+target.toFixed(3),24,34);
+ requestAnimationFrame(tick);
+}
+reset();tick();
+</script></body></html>

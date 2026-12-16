@@ -1,0 +1,135 @@
+<!--
+SPDX-License-Identifier: AGPL-3.0-only
+Copyright (c) 2026 Jean-Francois Brisson (Spark AI NLP)
+-->
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🚀 Recalibration — Beyond Gravity</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#07111f;color:#eaf2ff}
+header{padding:14px 16px;background:linear-gradient(135deg,#0b2140,#123a6b);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:1.35rem;margin:0}h2{font-size:1.05rem;margin:.4em 0}.sub{color:#bcd3f5;font-size:.9rem}
+main{max-width:980px;margin:auto;padding:14px}.card{background:#0d1d33;border:1px solid #24466e;border-radius:14px;padding:14px;margin:12px 0}
+canvas{width:100%;height:auto;background:#050b16;border-radius:12px;border:1px solid #24466e;touch-action:manipulation}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+label{font-size:.9rem;color:#cfe2ff}input[type=range]{width:100%;min-height:32px}
+button{background:#1d5fb8;color:white;border:0;border-radius:10px;padding:11px 14px;font-size:1rem;cursor:pointer;min-height:44px}
+button.active{background:#f2b705;color:#111}button.secondary{background:#24466e}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.stat{background:#08172b;border-radius:10px;padding:10px}
+.stat b{display:block;font-size:1.35rem;color:#ffd84d}.stat span{font-size:.8rem;color:#bcd3f5}
+#win{display:none;background:#14532d;border:1px solid #22c55e;padding:12px;border-radius:12px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid #24466e;padding:6px;text-align:left}
+a{color:#7cc4ff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.game{display:block;text-decoration:none;background:#0d1d33;border:1px solid #2b5a8f;border-radius:16px;padding:18px;color:#eaf2ff}
+.game:hover{border-color:#ffd84d}.emoji{font-size:2rem}.small{font-size:.85rem;color:#bcd3f5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+</style></head><body>
+<header><div><h1 data-en="🚀 Recalibration — Beyond Gravity" data-fr="🚀 Recalibrage — Au-delà de la gravité">🚀 Recalibration — Beyond Gravity</h1>
+<div class="sub"><a href="index.html">← Membrane Games</a> · Spark AI NLP · <span data-en="Measured. Not claimed." data-fr="Mesuré. Pas promis.">Measured. Not claimed.</span></div></div>
+<div class="row"><button class="secondary" onclick="setLang('en')">EN</button><button class="secondary" onclick="setLang('fr')">FR</button></div></header>
+<main>
+<div class="card"><p data-en="Gravity shifts. One channel lies. The nervous system does not lose movement — it recalibrates, downweighting the corrupted channel. But if ALL channels shift together (common-mode), there is no disagreement, no learning. Context memory stores weights per world: return visits are instant." data-fr="La gravité change. Un canal ment. Le système nerveux ne perd pas le mouvement — il se recalibre, réduisant le poids du canal corrompu. Mais si TOUS les canaux changent ensemble, aucun désaccord, aucun apprentissage. La mémoire de contexte rend les retours instantanés.">Gravity shifts. One channel lies. It recalibrates. Common-mode: no disagreement, no learning.</p>
+<div id="win">🏆 <span data-en="RECALIBRATED with context savings — second arrival instant." data-fr="RECALIBRÉ avec mémoire de contexte — deuxième arrivée instantanée.">RECALIBRATED!</span></div></div>
+<canvas id="cv" width="900" height="460"></canvas>
+<div class="card stats"><div class="stat"><b id="err">–</b><span data-en="Consensus error" data-fr="Erreur consensus">Consensus error</span></div><div class="stat"><b id="rec">–</b><span data-en="Recovery steps" data-fr="Pas de récupération">Recovery steps</span></div><div class="stat"><b id="wv">–</b><span data-en="Vestibular weight" data-fr="Poids vestibulaire">Vestibular weight</span></div><div class="stat"><b id="ctx">–</b><span data-en="Context" data-fr="Contexte">Context</span></div></div>
+<div class="card controls">
+<div class="row"><button onclick="shift()">🚀 <span data-en="Shift gravity / Return" data-fr="Changer gravité / Retour">Shift gravity / Return</span></button>
+<button class="secondary" onclick="reset()">↺ Reset</button></div>
+<div><label>B <span data-en="bias size" data-fr="taille du biais">bias size</span>: <b id="bV">1.0</b></label>
+<input id="bias" type="range" min="0.3" max="1.5" step="0.1" value="1"></div>
+<div><label>η <span data-en="learning rate" data-fr="taux d'apprentissage">learning rate</span>: <b id="etaV">0.05</b></label>
+<input id="eta" type="range" min="0.01" max="0.2" step="0.01" value="0.05"></div>
+<div><label><input id="common" type="checkbox" style="width:26px;height:26px;vertical-align:middle">
+<span data-en="Common-mode (all channels shift)" data-fr="Mode commun (tous les canaux)">Common-mode</span></label><br>
+<label><input id="memory" type="checkbox" checked style="width:26px;height:26px;vertical-align:middle">
+<span data-en="Context memory (dual weight sets)" data-fr="Mémoire de contexte (doubles poids)">Context memory</span></label></div>
+</div>
+<div class="card"><h2 data-en="Real measured reference (recalibration-membrane v0.2.0, 6/6)" data-fr="Référence mesurée (recalibration-membrane v0.2.0, 6/6)">Real measured reference</h2>
+<table><tr><td>Reweighting</td><td>spike 0.301 → 0.027, recovery 57 steps, corrupted weight 0.333→0.028</td></tr>
+<tr><td>Common-mode</td><td><b>never recalibrates</b>, final err 1.000 = full bias</td></tr>
+<tr><td>Context savings</td><td>peak2 0.044 vs 0.300, recovery 0 vs 57</td></tr>
+<tr><td>Small shifts</td><td>B≤0.6 recovery 0.000 — system lives with the bias; B*≈0.9</td></tr>
+<tr><td>τ law</td><td>τ·η = 0.93 constant</td></tr></table></div>
+
+<div class="card"><h2 data-en="Honest limits" data-fr="Limites honnêtes">Honest limits</h2>
+<p class="small" data-en="Classical toy simulation, metaphor only. No claim about nature, consciousness, gravity, or healing. Reference numbers are from the preregistered packages; the live game uses simplified parameters so you can feel the boundary." data-fr="Simulation jouet classique, métaphore seulement. Aucune affirmation sur la nature, la conscience, la gravité ou la guérison. Les chiffres de référence viennent des paquets préenregistrés; le jeu utilise des paramètres simplifiés pour sentir la frontière.">Classical toy simulation, metaphor only. No claim about nature, consciousness, gravity, or healing. Reference numbers are from the preregistered packages; the live game uses simplified parameters so you can feel the boundary.</p></div>
+</main><script>
+let LANG='en';
+function setLang(l){LANG=l;document.querySelectorAll('[data-en]').forEach(e=>{e.textContent=e.dataset[l]});document.documentElement.lang=l;}
+
+const TAU=Math.PI*2;
+function wrap(a){while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a;}
+function drawOsc(ctx,W,H,thetas,targetErr){
+ ctx.clearRect(0,0,W,H);
+ const cx=W/2,cy=H/2,R=Math.min(W,H)*0.36;
+ ctx.strokeStyle='#24466e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.stroke();
+ // target marker at angle 0
+ ctx.fillStyle='#ffd84d';ctx.beginPath();ctx.arc(cx+R,cy,9,0,TAU);ctx.fill();
+ ctx.fillStyle='#ffd84d';ctx.font='14px system-ui';ctx.fillText('TARGET',cx+R-28,cy-16);
+ thetas.forEach(th=>{
+  const e=Math.abs(wrap(th));
+  ctx.fillStyle=e<0.25?'#22c55e':(e<1?'#f2b705':'#ef4444');
+  ctx.beginPath();ctx.arc(cx+R*Math.cos(th),cy+R*Math.sin(th),5,0,TAU);ctx.fill();
+ });
+ ctx.fillStyle='#eaf2ff';ctx.font='bold 16px system-ui';ctx.textAlign='center';
+ ctx.fillText('🦫 Sparky',cx,cy+5);ctx.textAlign='left';
+}
+function lockFrac(thetas){return thetas.filter(t=>Math.abs(wrap(t))<0.25).length/thetas.length;}
+function meanErr(thetas){let s=0,c=0;thetas.forEach(t=>{const e=wrap(-t);s+=Math.sin(e);c+=Math.cos(e)});return Math.atan2(s,c);}
+
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let w=[1/3,1/3,1/3],inSpace=false,stepsSince=0,recovered=null,visits=0;
+let stored={earth:null,space:null};
+const names=['Vestibular','Proprioceptive','Visual'];
+function reset(){w=[1/3,1/3,1/3];inSpace=false;stepsSince=0;recovered=null;visits=0;stored={earth:null,space:null};document.getElementById('win').style.display='none';}
+function shift(){
+ const mem=document.getElementById('memory').checked;
+ if(mem)stored[inSpace?'space':'earth']=w.slice();
+ inSpace=!inSpace;stepsSince=0;recovered=null;
+ if(inSpace)visits++;
+ if(mem&&stored[inSpace?'space':'earth'])w=stored[inSpace?'space':'earth'].slice();
+}
+function val(id){return parseFloat(document.getElementById(id).value);}
+function tick(){
+ const B=val('bias'),eta=val('eta'),common=document.getElementById('common').checked;
+ document.getElementById('bV').textContent=B.toFixed(1);
+ document.getElementById('etaV').textContent=eta.toFixed(2);
+ const bias=inSpace?B:0;
+ const chans=common?[bias,bias,bias]:[bias,0,0];
+ const consensus=w.reduce((a,wi,i)=>a+wi*chans[i],0);
+ // disagreement reweighting
+ w=w.map((wi,i)=>wi*Math.exp(-eta*Math.abs(chans[i]-consensus)));
+ const s=w.reduce((a,b)=>a+b,0);w=w.map(x=>x/s);
+ stepsSince++;
+ if(inSpace&&recovered===null&&Math.abs(consensus)<0.05)recovered=stepsSince;
+ if(inSpace&&visits>=2&&recovered!==null&&recovered<=3)document.getElementById('win').style.display='block';
+ document.getElementById('err').textContent=Math.abs(consensus).toFixed(3);
+ document.getElementById('rec').textContent=recovered===null?'…':recovered;
+ document.getElementById('wv').textContent=w[0].toFixed(3);
+ document.getElementById('ctx').textContent=inSpace?'🚀 Space':'🌍 Earth';
+ // draw
+ ctx.clearRect(0,0,cv.width,cv.height);
+ ctx.fillStyle='#eaf2ff';ctx.font='bold 18px system-ui';
+ ctx.fillText(inSpace?'🚀 MICROGRAVITY':'🌍 EARTH GRAVITY',30,36);
+ // membrane dots offset by consensus error
+ for(let i=0;i<48;i++){
+  const a=i/48*TAU,off=consensus*90;
+  ctx.fillStyle=Math.abs(consensus)<0.05?'#22c55e':'#f2b705';
+  ctx.beginPath();ctx.arc(260+off+110*Math.cos(a),240+110*Math.sin(a),5,0,TAU);ctx.fill();
+ }
+ ctx.strokeStyle='#ffd84d';ctx.beginPath();ctx.arc(260,240,110,0,TAU);ctx.stroke();
+ ctx.fillStyle='#ffd84d';ctx.fillText('true position',205,385);
+ // channel bars
+ names.forEach((n,i)=>{
+  const y=110+i*95;
+  ctx.fillStyle='#eaf2ff';ctx.font='15px system-ui';
+  ctx.fillText(n+'  bias='+chans[i].toFixed(1),520,y);
+  ctx.fillStyle='#24466e';ctx.fillRect(520,y+10,320,24);
+  ctx.fillStyle=['#ef4444','#22c55e','#3b82f6'][i];
+  ctx.fillRect(520,y+10,320*w[i],24);
+  ctx.fillStyle='#fff';ctx.fillText('w='+w[i].toFixed(3),530,y+27);
+ });
+ requestAnimationFrame(tick);
+}
+reset();tick();
+</script></body></html>
