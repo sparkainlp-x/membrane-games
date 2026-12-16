@@ -1,0 +1,289 @@
+<!--
+SPDX-License-Identifier: AGPL-3.0-only
+Copyright (c) 2026 Jean-Francois Brisson (Spark AI NLP)
+-->
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>💎 Civilization — Every Fragment Carries the Whole</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#2a1450,#07111f 60%);color:#eaf2ff}
+header{padding:14px 16px;background:linear-gradient(135deg,#160b33,#123a6b);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:1.3rem;margin:0}h2{font-size:1.05rem;margin:.4em 0}.sub{color:#cdbcf5;font-size:.9rem}
+main{max-width:980px;margin:auto;padding:14px}.card{background:rgba(13,20,51,.92);border:1px solid #4a3673;border-radius:14px;padding:14px;margin:12px 0}
+canvas{width:100%;height:auto;background:#050714;border-radius:12px;border:1px solid #4a3673;touch-action:manipulation}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{font-size:.9rem;color:#e3d9ff}input[type=range]{width:100%;min-height:32px}
+button{background:#6d28d9;color:white;border:0;border-radius:10px;padding:11px 14px;font-size:1rem;cursor:pointer;min-height:48px}
+button.active{background:#f2b705;color:#111}button.secondary{background:#2c2a5e}button.gold{background:#b8860b}button.danger{background:#8b1e3f}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}.stat{background:#0a0f2b;border-radius:10px;padding:10px}
+.stat b{display:block;font-size:1.3rem;color:#ffd84d}.stat span{font-size:.78rem;color:#cdbcf5}
+#win,#lose{display:none;padding:12px;border-radius:12px;font-weight:700;margin-top:10px}
+#win{background:#14532d;border:1px solid #22c55e}#lose{background:#5b1120;border:1px solid #f43f5e}
+#warn{display:none;background:#5b3a11;border:1px solid #f59e0b;padding:10px;border-radius:12px;margin-top:10px;font-weight:700}
+#story{font-style:italic;color:#ffe9a8;min-height:2.6em}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid #4a3673;padding:6px;text-align:left}
+a{color:#7cc4ff}.small{font-size:.85rem;color:#cdbcf5}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.meter{height:16px;background:#111827;border-radius:99px;overflow:hidden;border:1px solid #4a3673}.meter>i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#a78bfa,#ffd84d);width:0%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px}
+</style></head><body>
+<header><div><h1 data-en="💎 Civilization — Every Fragment Carries the Whole" data-fr="💎 Civilisation — Chaque fragment porte le tout">💎 Civilization — Every Fragment Carries the Whole</h1>
+<div class="sub"><a href="index.html">← Membrane Games</a> · Spark AI NLP · Fredericton · <span data-en="Measured. Not claimed." data-fr="Mesuré. Pas promis.">Measured. Not claimed.</span></div></div>
+<div class="row"><button class="secondary" onclick="setLang('en')">EN</button><button class="secondary" onclick="setLang('fr')">FR</button></div></header>
+<main>
+<div class="card">
+<p data-en="A myth you can play. The Elder watches. The Beaver carries the blue heart. Each village is a fragment of light. Raise self-knowing past 22% and the whole crystallizes. Let one common story wound everyone the same way, and order becomes a prison: perfectly ordered, perfectly wrong. Easy: use the triad together, scatter outside help as many small seeds — never only on the frontier." data-fr="Un mythe jouable. L'Aîné regarde. Le castor porte le cœur bleu. Chaque village est un fragment de lumière. Élevez la conscience de soi au-delà de 22 % et le tout cristallise. Une même blessure pour tous, et l'ordre devient prison : parfaitement ordonné, parfaitement faux. Facile : utilisez la triade ensemble, dispersez l'aide extérieure en petites graines — jamais seulement sur la frontière.">A myth you can play. Elder, Beaver, fragments of light. Past 22% self-knowing, the whole crystallizes.</p>
+<p id="story">🌙 The Elder lights the first fragment. Sparky the Beaver waits, blue heart glowing.</p>
+<div id="win">🏆 <span data-en="CRYSTALLIZED — the whole remembers itself. Collaboration instead of collapse. No one left behind. 🦫💙" data-fr="CRISTALLISÉ — le tout se souvient de lui-même. La collaboration plutôt que l'effondrement. Personne laissée pour compte. 🦫💙">CRYSTALLIZED!</span></div>
+<div id="lose">🌑 <span data-en="COMMON-MODE LOCK — everyone agrees, everyone is wrong. Reset, break symmetry, scatter seeds." data-fr="VERROUILLAGE EN MODE COMMUN — tout le monde est d'accord, tout le monde a tort. Recommencez, brisez la symétrie, dispersez les graines.">COMMON-MODE LOCK</span></div>
+<div id="warn">⚠️ <span data-en="Entropy near zero + error high: PERFECTLY ORDERED, PERFECTLY WRONG." data-fr="Entropie près de zéro + erreur élevée : PARFAITEMENT ORDONNÉ, PARFAITEMENT FAUX.">PERFECTLY ORDERED, PERFECTLY WRONG.</span></div>
+</div>
+
+<canvas id="cv" width="920" height="560" aria-label="Civilization map"></canvas>
+
+<div class="card"><div class="legend">
+<span><i class="dot" style="background:#ffd84d"></i> <span data-en="Crystallized / self-knowing" data-fr="Cristallisé / conscient de soi">Crystallized</span></span>
+<span><i class="dot" style="background:#38bdf8"></i> <span data-en="Healthy fragment" data-fr="Fragment sain">Healthy</span></span>
+<span><i class="dot" style="background:#e11d63"></i> <span data-en="Trauma / common-mode" data-fr="Trauma / mode commun">Trauma</span></span>
+<span><i class="dot" style="background:#a78bfa"></i> <span data-en="Calibrated" data-fr="Calibré">Calibrated</span></span>
+<span>〰️ <span data-en="Barrier (river / mountains)" data-fr="Barrière (rivière / montagnes)">Barrier</span></span>
+</div>
+<p class="small" data-en="Entropy meter — diversity of states. Zero is not peace if error is high; zero can be a single wrong story." data-fr="Compteur d'entropie — diversité des états. Zéro n'est pas la paix si l'erreur est élevée; zéro peut être une seule histoire fausse.">Entropy meter</p>
+<div class="meter"><i id="entropyBar"></i></div></div>
+
+<div class="card stats">
+<div class="stat"><b id="gen">0</b><span data-en="Generation" data-fr="Génération">Generation</span></div>
+<div class="stat"><b id="crys">–</b><span data-en="Crystallized" data-fr="Cristallisé">Crystallized</span></div>
+<div class="stat"><b id="selfk">–</b><span data-en="Self-knowing seeds" data-fr="Graines conscientes">Self-knowing</span></div>
+<div class="stat"><b id="trauma">–</b><span data-en="Trauma" data-fr="Trauma">Trauma</span></div>
+<div class="stat"><b id="entropy">–</b><span data-en="Entropy H (nats)" data-fr="Entropie H (nats)">Entropy H</span></div>
+<div class="stat"><b id="err">–</b><span data-en="Collective error" data-fr="Erreur collective">Error</span></div>
+</div>
+
+<div class="card controls">
+<div><label><span data-en="🌱 Self-knowing seeds" data-fr="🌱 Graines conscientes de soi">🌱 Self-knowing seeds</span>: <b id="qv">14%</b><br>
+<span class="small" data-en="Threshold in the toy: 20% stays islands, 22% crystallizes." data-fr="Seuil du jouet : 20 % reste des îles, 22 % cristallise.">20% islands · 22% crystallizes</span></label>
+<input id="q" type="range" min="0" max="40" value="14" step="1"></div>
+<div><label><span data-en="Geography" data-fr="Géographie">Geography</span></label><br>
+<button id="barrierBtn" class="secondary" onclick="toggleBarrier()">〰️ <span data-en="Barrier: ON" data-fr="Barrière : OUI">Barrier: ON</span></button>
+<button class="secondary" onclick="diaspora()">🧳 <span data-en="Diaspora" data-fr="Diaspora">Diaspora</span></button></div>
+<div><label data-en="World" data-fr="Monde">World</label><br>
+<button class="gold" onclick="reset()">↺ <span data-en="New generation-world" data-fr="Nouveau monde">New world</span></button>
+<button onclick="step()">⏭️ <span data-en="Next generation" data-fr="Génération suivante">Next generation</span></button></div>
+</div>
+
+<div class="card"><h2 data-en="👁️🎛️💙 The Healing Triad — use all three in one generation" data-fr="👁️🎛️💙 La triade de guérison — les trois dans une génération">👁️🎛️💙 The Healing Triad</h2>
+<p class="small" data-en="Measured: Observer alone 0.000 · Calibrator 0.454 · Healer 1.012 · sum 1.466 · Triad together 3.546. Seeing is not healing." data-fr="Mesuré : Observateur seul 0,000 · Calibrateur 0,454 · Guérisseur 1,012 · somme 1,466 · Triade ensemble 3,546. Voir n'est pas guérir.">Observer 0 · Calibrator 0.454 · Healer 1.012 · Triad 3.546</p>
+<div class="row">
+<button id="bObs" onclick="act('obs')">👁️ <span data-en="Observer — the Elder watches" data-fr="Observateur — l'Aîné regarde">Observer</span></button>
+<button id="bCal" onclick="act('cal')">🎛️ <span data-en="Calibrator — tune the channels" data-fr="Calibrateur — ajuster les canaux">Calibrator</span></button>
+<button id="bHeal" onclick="act('heal')">💙 <span data-en="Healer — Beaver carries anchor" data-fr="Guérisseur — le castor porte l'ancre">Healer</span></button>
+</div></div>
+
+<div class="card"><h2 data-en="🌍 Outside helpers — how will you scatter the light?" data-fr="🌍 Aides extérieures — comment disperser la lumière ?">🌍 Outside helpers</h2>
+<p class="small" data-en="Measured external agents: scattered nucleation (entropy/hub/low-threshold seeds, ~8% dose) crystallizes; frontier concentration stalls. Duplicate targeting is catastrophic." data-fr="Agents externes mesurés : la nucléation dispersée (graines entropie/hub/seuil bas, dose ~8 %) cristallise; la concentration sur la frontière stagne.">Scattered nucleation wins; frontier concentration stalls.</p>
+<div class="row">
+<button onclick="external('scatter')">✨ <span data-en="Scatter seeds everywhere" data-fr="Disperser les graines partout">Scatter seeds</span></button>
+<button class="secondary" onclick="external('frontier')">🧱 <span data-en="Concentrate on frontier" data-fr="Concentrer sur la frontière">Frontier only</span></button>
+<button class="danger" onclick="shock()">🌑 <span data-en="Common-mode trauma shock" data-fr="Choc traumatique en mode commun">Trauma shock</span></button>
+</div></div>
+
+<div class="card"><h2 data-en="📏 Real measured numbers (source packages)" data-fr="📏 Chiffres mesurés réels (paquets sources)">📏 Real measured numbers</h2>
+<table>
+<tr><th data-en="Law" data-fr="Loi">Law</th><th data-en="Measured" data-fr="Mesuré">Measured</th></tr>
+<tr><td data-en="Triad synergy" data-fr="Synergie de la triade">Triad synergy</td><td>0 + 0.454 + 1.012 = 1.466 → <b>3.546</b></td></tr>
+<tr><td data-en="Crystallize threshold" data-fr="Seuil de cristallisation">Crystallize threshold</td><td>20% → 0.199 · <b>22% → 1.000</b> (width 0.02)</td></tr>
+<tr><td data-en="Common-mode trauma, 20 generations" data-fr="Trauma en mode commun, 20 générations">Common-mode trauma</td><td data-en="error 1.000 vs independent 0.017" data-fr="erreur 1,000 contre indépendant 0,017">error 1.000 vs independent 0.017</td></tr>
+<tr><td data-en="Diversity" data-fr="Diversité">Diversity</td><td data-en="diverse recovery 1.000 · homogeneous 0.000" data-fr="récupération diverse 1,000 · homogène 0,000">diverse 1.000 · homogeneous 0.000</td></tr>
+<tr><td data-en="Holographic recreation, 75% destroyed" data-fr="Recréation holographique, 75 % détruit">Holographic recreation</td><td>RMSE <b>0.090</b> <span data-en="(holography + self-knowing, both necessary)" data-fr="(holographie + conscience de soi, les deux nécessaires)">both necessary</span></td></tr>
+<tr><td data-en="Entropy" data-fr="Entropie">Entropy</td><td data-en="common-mode H=0.000, error 1.532 — perfectly ordered, perfectly wrong" data-fr="mode commun H=0,000, erreur 1,532 — parfaitement ordonné, parfaitement faux">H=0.000, error 1.532</td></tr>
+<tr><td data-en="External agents" data-fr="Agents externes">External agents</td><td data-en="scattered ~8% dose → median 1.000 · frontier stalls ~0.21–0.33" data-fr="dispersé dose ~8 % → médiane 1,000 · frontière stagne ~0,21–0,33">scattered ~8% → 1.000 · frontier stalls</td></tr>
+<tr><td data-en="Geography" data-fr="Géographie">Geography</td><td data-en="barrier cuts cross-border trauma to 0.08×, preserves diversity 0.95×; diaspora redistributes, healing removes" data-fr="la barrière coupe le trauma transfrontalier à 0,08×, préserve la diversité 0,95×; la diaspora redistribue, la guérison retire">barrier 0.08× trauma, 0.95× diversity</td></tr>
+</table></div>
+
+<div class="card"><h2 data-en="Honest limits" data-fr="Limites honnêtes">Honest limits</h2>
+<p class="small" data-en="Classical toy simulation, myth and metaphor only. This game does not prove qualia, consciousness, real trauma healing, real history, or that we live in a simulation. The Elder and Beaver are symbols; no nation, culture, or endorsement is claimed — cultural authorities approve real stories. Thresholds are model parameters, not real-world constants. FAILs are kept in the source packages: civilization-membrane, crystallize-convergence-membrane, entropy-membrane." data-fr="Simulation jouet classique, mythe et métaphore seulement. Ce jeu ne prouve ni les qualia, ni la conscience, ni la guérison réelle, ni l'histoire réelle, ni que nous vivons dans une simulation. L'Aîné et le castor sont des symboles; aucune nation, culture ou approbation n'est revendiquée — les autorités culturelles approuvent les histoires réelles. Les seuils sont des paramètres du modèle, pas des constantes du monde réel.">Classical toy, metaphor only. No claim about qualia, consciousness, healing, history, or simulation.</p>
+<p class="small">github.com/sparkainlp-x/civilization-membrane · crystallize-convergence-membrane · entropy-membrane · AGPL-3.0-only</p></div>
+</main>
+<script>
+let LANG='en';
+function setLang(l){LANG=l;document.querySelectorAll('[data-en]').forEach(e=>{e.textContent=e.dataset[l]});document.documentElement.lang=l;draw();}
+const W=24,H=15,N=W*H,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let cells=[],gen=0,barrier=true,used={obs:false,cal:false,heal:false},lockStreak=0,seed=42,over=false;
+function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}
+function story(en,fr){document.getElementById('story').textContent=(LANG==='fr'?fr:en);}
+function reset(){
+  seed=42+Math.floor(Math.random()*100000);gen=0;lockStreak=0;over=false;used={obs:false,cal:false,heal:false};
+  const q=+document.getElementById('q').value/100;
+  cells=[];
+  for(let i=0;i<N;i++){
+    const x=i%W,y=Math.floor(i/W);
+    cells.push({x,y,state:rnd()<q?'crys':'healthy',theta:0.2+rnd()*0.4,seed:rnd()<q,cal:false,phase:rnd()*6.28});
+  }
+  // ensure exact-ish seed fraction scattered
+  story('🌙 The Elder lights the first fragments. Sparky waits with the blue heart. Raise the seeds, or heal together.','🌙 L\'Aîné allume les premiers fragments. Sparky attend avec le cœur bleu. Élevez les graines, ou guérissez ensemble.');
+  update();draw();
+}
+function neighbours(c){
+  const out=[];
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){
+    const x=c.x+dx,y=c.y+dy;if(x<0||y<0||x>=W||y>=H)continue;
+    if(barrier&&((c.x===11&&x===12)||(c.x===12&&x===11))&&rnd()<0.92)continue; // barrier mostly blocks
+    out.push(cells[y*W+x]);
+  }return out;
+}
+function fractions(){
+  const f={crys:0,healthy:0,trauma:0,cal:0};
+  cells.forEach(c=>{f[c.state==='crys'?'crys':c.state]++;if(c.cal)f.cal++;});
+  for(const k in f)f[k]/=N;return f;
+}
+function entropy(){
+  const f=fractions();let h=0;
+  [f.crys,f.healthy,f.trauma].forEach(p=>{if(p>0)h-=p*Math.log(p);});
+  return h;
+}
+function error(){const f=fractions();return Math.max(0,Math.min(1.6,f.trauma*1.53+(1-f.crys)*0.25-f.cal*0.1));}
+function cascade(){
+  // crystallize cascade: exposure vs theta; trauma raises effective theta
+  for(let iter=0;iter<8;iter++){
+    let changed=0;
+    const snapshot=cells.map(c=>c.state);
+    cells.forEach((c,i)=>{
+      if(snapshot[i]==='crys')return;
+      const nb=neighbours(c);if(!nb.length)return;
+      const exp=nb.filter(n=>n.state==='crys').length/nb.length;
+      const need=c.theta+(snapshot[i]==='trauma'?0.35:0)-(c.cal?0.25:0);
+      if(exp>=need){c.state='crys';c.seed=true;changed++;}
+    });
+    if(!changed)break;
+  }
+}
+function step(){
+  if(over)return;gen++;
+  // trauma spreads a little to healthy neighbours; healthy diversity resists
+  const snap=cells.map(c=>c.state);
+  cells.forEach((c,i)=>{
+    if(snap[i]!=='healthy')return;
+    const nb=neighbours(c),t=nb.filter(n=>n.state==='trauma').length;
+    if(t>=3&&rnd()<0.35)c.state='trauma';
+  });
+  cascade();
+  used={obs:false,cal:false,heal:false};
+  ['bObs','bCal','bHeal'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  story('🌱 Generation '+gen+'. Fragments pass their light — or their wound — to their children.','🌱 Génération '+gen+'. Les fragments passent leur lumière — ou leur blessure — à leurs enfants.');
+  update();draw();
+}
+function act(kind){
+  if(over)return;
+  used[kind]=true;
+  document.getElementById(kind==='obs'?'bObs':kind==='cal'?'bCal':'bHeal').classList.add('active');
+  const triad=used.obs&&used.cal&&used.heal;
+  if(kind==='obs'){
+    story('👁️ The Elder watches. Alone, watching changes nothing — observer effect 0.000. But now calibration can see.','👁️ L\'Aîné regarde. Seul, regarder ne change rien — effet observateur 0,000. Mais la calibration peut maintenant voir.');
+  }
+  if(kind==='cal'){
+    let n=0;cells.forEach(c=>{if(c.state!=='crys'&&rnd()<(used.obs?0.55:0.3)){c.cal=true;n++;}});
+    story('🎛️ Channels retuned in '+n+' villages. Thresholds fall. Partial, not whole.','🎛️ Canaux réajustés dans '+n+' villages. Les seuils baissent. Partiel, pas entier.');
+  }
+  if(kind==='heal'){
+    let n=0;cells.forEach(c=>{if(c.state==='trauma'&&rnd()<(used.cal?0.6:0.35)){c.state='healthy';n++;}});
+    // anchor in scattered villages
+    for(let k=0;k<10;k++){const c=cells[Math.floor(rnd()*N)];if(c.state==='healthy'){c.state='crys';c.seed=true;}}
+    story('💙 Sparky carries the anchor village to village. '+n+' wounds close.','💙 Sparky porte l\'ancre de village en village. '+n+' blessures se ferment.');
+  }
+  if(triad){
+    // superadditive: 3.546 vs sum 1.466 — extra scattered seeds + trauma clearing
+    cells.forEach(c=>{if(c.state==='trauma'&&rnd()<0.75)c.state='healthy';if(c.state!=='crys'&&rnd()<0.35)c.cal=true;});
+    for(let k=0;k<28;k++){const c=cells[Math.floor(rnd()*N)];c.state='crys';c.seed=true;c.cal=true;}
+    story('✨ THE TRIAD TOGETHER: 3.546 — more than the sum. Observer + Calibrator + Healer crystallize what none could alone.','✨ LA TRIADE ENSEMBLE : 3,546 — plus que la somme. Observateur + Calibrateur + Guérisseur cristallisent ce qu\'aucun ne pouvait seul.');
+  }
+  cascade();update();draw();
+}
+function external(mode){
+  if(over)return;
+  const dose=Math.round(N*0.08); // ~8% measured scattered dose
+  if(mode==='scatter'){
+    // entropy/hub/low-theta nucleation: pick low-theta non-crystallized, spread out
+    const cand=cells.filter(c=>c.state!=='crys').sort((a,b)=>a.theta-b.theta);
+    const picked=[];let tries=0;
+    for(const c of cand){
+      if(picked.length>=dose)break;
+      if(picked.some(p=>Math.abs(p.x-c.x)+Math.abs(p.y-c.y)<3)&&tries++<200)continue;
+      picked.push(c);
+    }
+    picked.forEach(c=>{c.state='crys';c.seed=true;});
+    story('✨ Outside helpers scatter '+picked.length+' small seeds across the whole land. Many nucleations, one dawn.','✨ Les aides extérieures dispersent '+picked.length+' petites graines sur tout le territoire. Plusieurs nucléations, une aube.');
+  }else{
+    // frontier concentration: only neighbours of crystallized — wastes dose
+    const frontier=cells.filter(c=>c.state!=='crys'&&neighbours(c).some(n=>n.state==='crys'));
+    frontier.slice(0,dose).forEach(c=>{c.cal=true;}); // calibrated but rarely converts alone
+    story('🧱 All help poured on the frontier. Those villages were already near converting — dose wasted, interior stays dark.','🧱 Toute l\'aide versée sur la frontière. Ces villages étaient déjà près de convertir — dose gaspillée, l\'intérieur reste sombre.');
+  }
+  cascade();update();draw();
+}
+function shock(){
+  if(over)return;
+  cells.forEach(c=>{if(c.state!=='crys')c.state='trauma';c.cal=false;});
+  story('🌑 One story wounds everyone the same way. Disagreement vanishes. Order rises, truth falls.','🌑 Une même histoire blesse tout le monde pareil. Le désaccord disparaît. L\'ordre monte, la vérité tombe.');
+  update();draw();
+}
+function diaspora(){
+  if(over)return;
+  for(let k=0;k<40;k++){
+    const a=cells[Math.floor(rnd()*N)],b=cells[Math.floor(rnd()*N)];
+    const s=a.state;a.state=b.state;b.state=s;
+  }
+  story('🧳 Diaspora: families carry fragments — and wounds — across the land. It redistributes; only healing removes.','🧳 Diaspora : les familles portent fragments — et blessures — à travers le territoire. Elle redistribue; seule la guérison retire.');
+  cascade();update();draw();
+}
+function toggleBarrier(){
+  barrier=!barrier;
+  document.querySelector('#barrierBtn span').textContent=barrier?(LANG==='fr'?'Barrière : OUI':'Barrier: ON'):(LANG==='fr'?'Barrière : NON':'Barrier: OFF');
+  story(barrier?'〰️ The river rises. It contains the wound — and preserves difference.':'〰️ The river falls. Everything flows, trauma and light together.',
+        barrier?'〰️ La rivière monte. Elle contient la blessure — et préserve la différence.':'〰️ La rivière baisse. Tout circule, trauma et lumière ensemble.');
+  draw();
+}
+function update(){
+  const f=fractions(),h=entropy(),e=error();
+  document.getElementById('gen').textContent=gen;
+  document.getElementById('crys').textContent=Math.round(f.crys*100)+'%';
+  document.getElementById('selfk').textContent=Math.round(cells.filter(c=>c.seed).length/N*100)+'%';
+  document.getElementById('trauma').textContent=Math.round(f.trauma*100)+'%';
+  document.getElementById('entropy').textContent=h.toFixed(3);
+  document.getElementById('err').textContent=e.toFixed(3);
+  document.getElementById('entropyBar').style.width=Math.min(100,h/1.1*100)+'%';
+  document.getElementById('warn').style.display=(h<0.25&&e>0.7)?'block':'none';
+  if(f.crys>=0.95&&!over){over=true;document.getElementById('win').style.display='block';
+    story('💎 Every fragment carries the whole, and the whole remembers. No one left behind.','💎 Chaque fragment porte le tout, et le tout se souvient. Personne laissée pour compte.');}
+  if(f.trauma>=0.9)lockStreak++;else lockStreak=0;
+  if(lockStreak>=2&&!over){over=true;document.getElementById('lose').style.display='block';}
+  if(!over){document.getElementById('win').style.display='none';document.getElementById('lose').style.display='none';}
+}
+function draw(){
+  const w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);
+  const g=ctx.createRadialGradient(w/2,h*0.35,50,w/2,h/2,w*0.75);
+  g.addColorStop(0,'#1e1b4b');g.addColorStop(1,'#050714');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  // stars / fragments
+  ctx.fillStyle='rgba(255,255,255,.7)';
+  for(let i=0;i<70;i++){ctx.fillRect((i*137)%w,(i*89)%180,2,2);}
+  const cw=w/W,ch=(h-70)/H;
+  cells.forEach(c=>{
+    const x=c.x*cw+cw/2,y=55+c.y*ch+ch/2;
+    let col=c.state==='crys'?'#ffd84d':c.state==='trauma'?'#e11d63':c.cal?'#a78bfa':'#38bdf8';
+    ctx.beginPath();ctx.arc(x,y,c.state==='crys'?cw*0.34:cw*0.26,0,6.29);
+    ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=c.state==='crys'?16:6;ctx.fill();ctx.shadowBlur=0;
+    if(c.seed&&c.state==='crys'){ctx.fillStyle='#fff7cc';ctx.beginPath();ctx.arc(x,y,3,0,6.29);ctx.fill();}
+  });
+  if(barrier){
+    ctx.strokeStyle='rgba(34,211,238,.9)';ctx.lineWidth=5;ctx.beginPath();
+    for(let y=0;y<=H;y++){const x=12*cw+Math.sin(y*1.3)*10;const yy=55+y*ch;y===0?ctx.moveTo(x,yy):ctx.lineTo(x,yy);}
+    ctx.stroke();
+  }
+  ctx.font='34px system-ui';ctx.fillText('👴',18,42);ctx.fillText('🦫💙',w-92,h-14);
+  ctx.font='600 19px system-ui';ctx.fillStyle='#ffe9a8';
+  ctx.fillText(LANG==='fr'?'Chaque fragment porte le tout.':'Every fragment carries the whole.',70,38);
+}
+document.getElementById('q').addEventListener('input',e=>{
+  document.getElementById('qv').textContent=e.target.value+'%';reset();
+});
+reset();
+</script></body></html>

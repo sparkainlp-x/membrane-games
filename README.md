@@ -1,6 +1,6 @@
 # Membrane Games 🦫
 
-Four playable browser games from Jean-François Brisson's preregistered classical
+Five playable browser games from Jean-François Brisson's preregistered classical
 toy simulations (Spark AI NLP, Fredericton). Live canvas, real measured numbers
 first, honest-limits panel in every game. Bilingual EN/FR, mobile-friendly,
 pure HTML/JS, no dependencies.
@@ -13,6 +13,7 @@ pure HTML/JS, no dependencies.
 | 🕳️ Independence Cliff | `independence-cliff.html` | Shared correction cliff ρ=0.90–0.95; auto-correction lock 1.000 |
 | 🚀 Recalibration | `recalibration.html` | Reweighting recovers 57 steps; common-mode never; context savings 0.044 vs 0.300 |
 | ⚖️ Symmetry Breaker | `symmetry-breaker.html` | Anchor floor error = (1−f)B exactly; 10/10 claims |
+| 💎 Civilization | `civilization.html` | Triad 3.546 vs sum 1.466; 22% self-knowing crystallizes; common-mode H=0 error 1.532; scattered external seeds ~8% beat frontier |
 
 Hub: `index.html`
 
@@ -33,7 +34,8 @@ Open `index.html` in any browser. No server needed.
 Classical toy simulations, metaphor only. No claim about nature, consciousness,
 gravity, or healing. Reference numbers come from the preregistered packages
 (law-of-attraction-membrane, independence-attraction-membrane,
-recalibration-membrane, symmetry-autocorrection-membrane); live games use
+recalibration-membrane, symmetry-autocorrection-membrane,
+civilization-membrane, crystallize-convergence-membrane, entropy-membrane); live games use
 simplified parameters so players can feel the boundaries. FAILs kept in the
 source packages.
 
